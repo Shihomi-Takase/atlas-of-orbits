@@ -7034,28 +7034,39 @@ function sTap(){
 
 
 /* ---------- API used by the game ---------- */
-let music=null,musicKey=null,seekG=null,introOut=null,introAt=0;
-function startMusic(k){if(!enabled||!ac||ac.state!=='running'||musicKey===k)return;stopMusic();music=k==='title'?sTitle():sGame();musicKey=k}
-function stopMusic(){if(music){halt(music.g);fade(music.b,1.6);music=null;musicKey=null}}
+let music=null,musicKey=null,pending=null,seekG=null,introOut=null,introAt=0;
+const live=()=>enabled&&ac&&ac.state==='running';
+function startMusic(k){if(!enabled)return;if(!live()){pending=k;return}pending=null;if(musicKey===k)return;stopMusic();music=k==='title'?sTitle():sGame();musicKey=k}
+function stopMusic(){pending=null;if(music){halt(music.g);fade(music.b,1.6);music=null;musicKey=null}}
+/* must run inside a tap: make/resume the context and play one silent sample (what iPhone needs) */
+function unlock(){
+  if(!enabled||!(window.AudioContext||window.webkitAudioContext))return Promise.resolve();
+  const fresh=!ac;ensure();if(!ac)return Promise.resolve();
+  if(fresh)ac.onstatechange=()=>{if(live()&&pending)startMusic(pending)};
+  try{const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}
+  return ac.state==='running'?Promise.resolve():ac.resume().catch(()=>{});
+}
 const API={
   get enabled(){return enabled},get track(){return musicKey},get state(){return ac?ac.state:"none"},
-  unlock(){if(!enabled)return;ensure();if(ac&&ac.state!=='running')ac.resume().catch(()=>{});},
+  unlock,
   gate(root){return new Promise(res=>{
-    if(!enabled||!(window.AudioContext||window.webkitAudioContext))return res();
-    ensure();if(ac.state==='running')return res();
+    if(!enabled||!(window.AudioContext||window.webkitAudioContext)||live())return res();
     const cue=document.createElement('div');cue.className='ao-tap';cue.innerHTML='<i></i><i></i>';root.append(cue);
-    const go=e=>{API.unlock();root.removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);cue.remove();setTimeout(res,e&&e.target&&e.target.closest&&e.target.closest('.ao-skip')?0:120)};
-    root.addEventListener('pointerdown',go,true);addEventListener('keydown',go,true);
+    let done=false;
+    const go=e=>{if(done)return;done=true;['touchend','click'].forEach(t=>root.removeEventListener(t,go,true));removeEventListener('keydown',go,true);cue.remove();
+      const skip=e&&e.target&&e.target.closest&&e.target.closest('.ao-skip');
+      Promise.race([unlock(),new Promise(r=>setTimeout(r,800))]).then(()=>setTimeout(res,skip?0:60));};
+    ['touchend','click'].forEach(t=>root.addEventListener(t,go,true));addEventListener('keydown',go,true);
   })},
-  intro(){if(!enabled||!ac||ac.state!=='running')return;const real=master;introOut=G(1);introOut.connect(real);master=introOut;try{sIntro(ac.currentTime+.03)}finally{master=real}introAt=performance.now()},
+  intro(){if(!enabled||!ac)return;const real=master;introOut=G(1);introOut.connect(real);master=introOut;try{sIntro(ac.currentTime+.05)}finally{master=real}introAt=performance.now()},
   introEnd(){if(introOut&&performance.now()-introAt<4500){fade(introOut,.6)}introOut=null},
   music:startMusic,
-  seek(on){if(!enabled||!ac||ac.state!=='running'){return}if(on&&!seekG)seekG=sSeek();else if(!on&&seekG){halt(seekG.g);fade(seekG.b,.8);seekG=null}},
-  found(seed){API.seek(false);const now=performance.now();if(now-(API._f||0)<1500)return;API._f=now;if(enabled&&ac&&ac.state==='running')sPlace(seed|0)},
-  tap(){if(enabled&&ac&&ac.state==='running')sTap()},
+  seek(on){if(on&&!seekG){if(live())seekG=sSeek()}else if(!on&&seekG){halt(seekG.g);fade(seekG.b,.8);seekG=null}},
+  found(seed){API.seek(false);const now=performance.now();if(now-(API._f||0)<1500)return;API._f=now;if(live())sPlace(seed|0)},
+  tap(){if(live())sTap()},
   setEnabled(on){enabled=on;try{localStorage.setItem(KEY,on?'1':'0')}catch(e){}
     if(!on){stopMusic();API.seek(false);if(ac)ac.suspend().catch(()=>{});}
-    else{ensure();if(ac)ac.resume().then(()=>startMusic(document.getElementById('aoTitle')?'title':'game')).catch(()=>{})}}
+    else{unlock().then(()=>startMusic(document.getElementById('aoTitle')?'title':'game'))}}
 };
 window.AO_SND=API;
 /* tap cue on the closed book (same ripple as the title screen) */
@@ -7067,8 +7078,8 @@ new MutationObserver(()=>{const t=!!document.getElementById('aoTitle'),c=!!docum
   if(c&&!hadSeek)API.seek(true);if(!c&&hadSeek)API.seek(false);hadSeek=c;
 }).observe(document.body,{childList:true,subtree:true});
 /* any later tap unlocks sound if it is still locked, and starts the music when there was no opening */
-addEventListener('pointerdown',()=>{if(!enabled)return;const was=ac&&ac.state==='running';API.unlock();
-  if(!was&&!document.getElementById('aoIntro')&&!musicKey)setTimeout(()=>startMusic(document.getElementById('aoTitle')?'title':'game'),150);},true);
+const later=()=>{if(!enabled||live())return;unlock();if(!document.getElementById('aoIntro')&&!musicKey&&!pending)startMusic(document.getElementById('aoTitle')?'title':'game');};
+['touchend','click','keydown'].forEach(t=>addEventListener(t,later,true));
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button,summary,[role="tab"],.tab'))API.tap()},true);
 /* settings */
 try{const s=document.getElementById('soundOn');if(s){s.checked=enabled;s.onchange=()=>API.setEnabled(s.checked)}}catch(e){}
