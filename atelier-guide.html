@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>紋章のできるまで</title>
+<meta name="claude:search" content="鏡と万華鏡から始めて、紋章の数学をひとつずつ体験していく対話型の解説ページ。鏡を動かす、角度を変える、立体を回す、影の向きを合わせるといった操作をしながら、ディンキン図形・ワイル群・軌道・多面体・コクセター平面などの言葉を平易な説明とともに知っていく。夜空のような暗い地に金色の線で描かれ、タップで一歩ずつ進む。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;600&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0d1017;--pn:#141823;--ink:#ece3cf;--mu:#958b78;--au:#d9b36f;--au2:#f3dcaa;--mr:#9fd6ea;--ro:#ec97ad;--ln:#2c303d;--serif:'Shippori Mincho B1','Hiragino Mincho ProN','Yu Mincho',serif;--lat:'Cormorant Garamond',Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.9 var(--serif);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--au2);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{height:52px;display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid var(--ln);padding-top:env(safe-area-inset-top)}
+header h1{margin:0;font:600 15px/1 var(--serif);letter-spacing:.08em;color:var(--au2);white-space:nowrap}
+#dots{display:flex;gap:7px;flex:1;justify-content:center}
+#dots button{width:9px;height:9px;padding:0;border-radius:50%;border:1px solid #5a5242;background:transparent}
+#dots button.seen{border-color:var(--au)}
+#dots button.now{background:var(--au);box-shadow:0 0 8px var(--au)}
+#dots button:disabled{cursor:default;opacity:.5}
+#gbtn,.hb{border:1px solid #4a4334;background:transparent;border-radius:999px;padding:0 13px;min-height:36px;font-size:13px;color:var(--au2);white-space:nowrap}
+</style>
+<header><a id="backApp" class="hb" href="next.html" hidden aria-label="図鑑へ戻る" style="text-decoration:none;padding:0 12px;margin-right:8px">←</a><h1>紋章のできるまで</h1><span style="flex:1"></span><button id="tocbtn" class="hb" hidden>中断する</button><button id="gbtn" aria-haspopup="dialog">用語帳 <span id="gcount">0</span></button></header>
+
+<style>
+#app{height:calc(100dvh - 52px - env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center}
+#stagebox{flex:none;width:min(calc(100vw - 24px),42dvh,520px);aspect-ratio:1;margin-top:10px;border-radius:50%;transition:opacity .6s,box-shadow .8s}
+#stagebox.fade{opacity:0}
+#stagebox.ok{box-shadow:0 0 0 1px #d9b36f88,0 0 40px #d9b36f55}
+#stagebox.wide{aspect-ratio:400/250;border-radius:0}
+#st{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#ctrl{flex:none;width:min(100%,560px);padding:8px 16px 0;display:grid;gap:8px}
+#ctrl:empty{display:none}
+#pane{flex:1;width:100%;overflow-y:auto;padding:4px 18px 12px;cursor:default;min-height:0}
+#cuebar{flex:none;width:min(100%,560px);height:calc(78px + env(safe-area-inset-bottom));padding:0 14px env(safe-area-inset-bottom);display:flex;justify-content:flex-end;align-items:center;gap:10px}
+#ptop{display:flex;justify-content:space-between;align-items:center;min-height:40px;border-top:1px solid var(--ln);margin-bottom:10px}
+#ptop[hidden]{display:none}
+#ctag{margin:0;font-size:13px;color:var(--au);letter-spacing:.06em}
+#hbtn{border:0;background:none;color:var(--mu);font-size:13px;min-height:40px;padding:0 2px;text-decoration:underline;text-underline-offset:4px}
+@media (min-width:860px) and (min-aspect-ratio:1/1){
+ #app{flex-direction:row;justify-content:center;gap:34px;padding:0 24px}
+ #stagebox{width:min(48vw,calc(100dvh - 110px),620px);margin:0}
+ #side{display:flex;flex-direction:column;height:100%;width:min(46vw,520px)}
+ #ctrl{padding-top:24px}
+}
+#side{display:contents}
+@media (min-width:860px) and (min-aspect-ratio:1/1){#side{display:flex}}
+</style>
+<style>
+#home{position:fixed;left:0;right:0;bottom:0;top:calc(52px + env(safe-area-inset-top));background:var(--bg);z-index:4;overflow-y:auto;padding:18px 18px 60px}
+#home[hidden]{display:none}
+#home .in{max-width:560px;margin:auto}
+#home h2{margin:4px 0 4px;font-size:clamp(26px,6vw,32px);color:var(--au2);font-weight:600}
+#home .lead{margin:0 0 16px;color:var(--mu);font-size:14px}
+#resume{width:100%;min-height:56px;border:1px solid var(--au);background:linear-gradient(160deg,#2a2316,#141823);border-radius:10px;color:var(--au2);font-size:16px;text-align:left;padding:8px 16px;margin-bottom:22px}
+#resume small{display:block;font-size:12px;color:var(--au)}
+#home h3{margin:18px 0 2px;font-size:17px;color:var(--au)}
+#home ol{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+#home li button{width:100%;display:grid;grid-template-columns:3.6em minmax(0,1fr) auto;align-items:center;gap:8px;min-height:50px;border:1px solid var(--ln);background:#121620;border-radius:8px;padding:6px 12px;text-align:left}
+#home li button:disabled{opacity:.42;cursor:default}
+#home .no{font-size:12px;color:var(--au)}
+#home .tt{font-size:16px}
+#home .st{font-size:12px;color:var(--mu)}
+#home .st.done{color:var(--au2)}
+.plan{margin:0;display:inline-flex;align-items:center;gap:12px;border:1px solid #5b4f37;border-radius:8px;padding:6px 14px 6px 12px;background:#151924}
+.plan figcaption{display:grid;line-height:1.25}
+.plan figcaption b{font-size:11px;color:var(--au);letter-spacing:.14em;font-weight:600}
+.plan figcaption span{font:500 22px var(--lat);color:var(--au2)}
+.tapn .dk circle{cursor:pointer}
+.namebd{display:flex;align-items:center;gap:18px}
+.namebd .big{font:500 56px/1 var(--lat);color:var(--au2)}
+.namebd sub{font-size:.5em;color:var(--mr)}
+.namebd p{margin:0;font-size:14px;color:var(--mu)}
+.namebd p b{font:500 20px var(--lat);color:var(--au2);margin-right:10px}
+.legend{display:grid;gap:8px;margin-bottom:14px}
+.legend div{display:grid;grid-template-columns:3em minmax(0,1fr);gap:10px;align-items:start;border:1px solid var(--ln);border-radius:8px;padding:8px 12px}
+.legend span{font:500 22px/1.3 var(--lat);color:var(--au2);text-align:center}
+.legend p{margin:0;font-size:15px;line-height:1.7}
+.legend b{display:block;color:var(--au);font-size:13px}
+</style>
+<section id="home" hidden aria-labelledby="htitle2"><div class="in"><h2 id="htitle2">目次</h2><p class="lead">読んだところは記録されます。いつでもここから続きを読めます。</p><button id="resume" hidden></button><button id="resume2" hidden></button><h3>パート①　紋章のできるまで</h3><ol id="l1"></ol><h3>パート②　鏡の奥へ</h3><p class="lead">パート①を読み終えると開きます。どのテーマからでも読めますが、上から順がおすすめです。</p><ol id="l2"></ol><h3>読みもの　数学の世界へ</h3><p class="lead">研究室で出てきた考え方が、数学や科学の世界でどんな意味をもつのかを読むコラムです。いつでも読めます。</p><ol id="l3"></ol></div></section>
+<main id="app">
+ <div id="stagebox"><svg id="st" viewBox="-200 -200 400 400" role="img" aria-label="実験の図">
+  <defs>
+   <filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+   <filter id="gl2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+   <radialGradient id="vig"><stop offset="0" stop-color="#1b2030"/><stop offset=".75" stop-color="#121521"/><stop offset="1" stop-color="#0d1017"/></radialGradient>
+   <linearGradient id="mgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".28" stop-color="#e2f4fa"/><stop offset=".62" stop-color="#9fd6ea"/><stop offset="1" stop-color="#26343e"/></linearGradient>
+   <linearGradient id="mgR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".28" stop-color="#fbe3ea"/><stop offset=".62" stop-color="#ec97ad"/><stop offset="1" stop-color="#3a2730"/></linearGradient>
+   <linearGradient id="mgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#e9eef2"/><stop offset=".65" stop-color="#b7c6d1"/><stop offset="1" stop-color="#2c333b"/></linearGradient>
+   <radialGradient id="sg"><stop offset="0" stop-color="#2c2140"/><stop offset=".7" stop-color="#1a1428"/><stop offset="1" stop-color="#0f0d18"/></radialGradient>
+  </defs>
+  <circle id="vigC" r="199" fill="url(#vig)"/><circle id="rimC" r="198.5" fill="none" stroke="#3a3528" stroke-width="1"/>
+  <g id="L"></g>
+ </svg></div>
+ <div id="side">
+  <div id="ctrl"></div>
+  <div id="panew"><section id="pane" aria-live="polite"><div id="ptop" hidden><p id="ctag"></p><button id="hbtn">読み返す</button></div><div id="lines"></div></section><div id="sbar"><i></i></div></div>
+  <div id="cuebar"><div id="more2" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" style="display:block"><path d="M5 8.5l7 7 7-7" fill="none" stroke="#f3dcaa" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><button id="cue" hidden aria-label="次へ"><i></i><i></i><b></b></button></div>
+ </div>
+</main>
+
+<style>
+:is(#st,.fig) .mo{fill:none;stroke:var(--au2);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+:is(#st,.fig) .mh{fill:var(--au2)}
+:is(#st,.fig) .mr{stroke:var(--mr);stroke-width:2.8;stroke-linecap:round;filter:url(#gl)}
+:is(#st,.fig) .gh{stroke:var(--mr);stroke-opacity:.17;stroke-width:1}
+:is(#st,.fig) .gl2{stroke:var(--mr);stroke-opacity:.22;stroke-width:1}
+:is(#st,.fig) .dash{stroke:var(--au);stroke-opacity:.35;stroke-dasharray:3 5}
+:is(#st,.fig) .lbl{fill:var(--mr);font:15px var(--serif);opacity:.8}
+:is(#st,.fig) .glass{fill:var(--mr);fill-opacity:.035}
+:is(#st,.fig) .ring{fill:none;stroke:var(--au);stroke-width:1.5;stroke-opacity:.8;filter:url(#gl)}
+:is(#st,.fig) .hint{fill:none;stroke:var(--au);stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+:is(#st,.fig) .wf{fill:var(--au);fill-opacity:.07}
+:is(#st,.fig) .wc{fill:var(--au);fill-opacity:.2}
+:is(#st,.fig) .wa{stroke:var(--mr);stroke-width:3.2;stroke-linecap:round;filter:url(#gl)}
+:is(#st,.fig) .wb{stroke:var(--ro);stroke-width:3.2;stroke-linecap:round;filter:url(#gl)}
+:is(#st,.fig) .pt{fill:var(--au2);filter:url(#gl)}
+:is(#st,.fig) .hull{fill:var(--au);fill-opacity:.07;stroke:var(--au);stroke-opacity:.35;stroke-width:1}
+:is(#st,.fig) .handle{fill:none;stroke:var(--au2);stroke-width:1.5;stroke-dasharray:4 4}
+:is(#st,.fig) .shadow{fill:var(--au);fill-opacity:.16;stroke:var(--au);stroke-opacity:.5;stroke-width:1.2;transition:fill-opacity .5s}
+:is(#st,.fig) .shadow.on{fill-opacity:.3;stroke-opacity:1;stroke-width:2.4;filter:url(#gl2)}
+:is(#st,.fig) .e3{stroke:var(--mr);stroke-linecap:round}
+:is(#st,.fig) .e4{stroke:var(--au);stroke-opacity:.38;stroke-width:.9}
+:is(#st,.fig) .e4.on{stroke:var(--au2);stroke-opacity:.6}
+:is(#st,.fig) .pet{fill:none;stroke:var(--au);stroke-width:1.3}
+:is(#st,.fig) .target{fill:none;stroke:var(--au2);stroke-width:1.6;stroke-dasharray:5 6;stroke-opacity:.75}
+:is(#st,.fig) .ovt{fill:var(--au2);font:600 15px var(--serif);text-anchor:middle;paint-order:stroke;stroke:#0d1017;stroke-width:5px}
+:is(#st,.fig) .big{fill:var(--au2);font:500 30px var(--lat);text-anchor:middle}
+</style>
+
+<style>
+.ln{margin:0 0 12px;font-size:17px;line-height:1.85;opacity:0;transform:translateY(6px);animation:rise .8s ease forwards}
+.prev{margin:0 0 14px;font-size:15px;line-height:1.85;color:var(--mu)}
+@keyframes rise{to{opacity:1;transform:none}}
+.ttl{margin:4px 0 16px}
+.ttl small{display:block;font:italic 500 15px var(--lat);color:var(--au);letter-spacing:.06em}
+.ttl b{font-weight:600;font-size:clamp(26px,6vw,34px);line-height:1.3;color:var(--au2)}
+.term{border:1px solid #6d5a39;border-radius:6px;padding:14px 16px 12px;background:linear-gradient(160deg,#1d1a14,#141823 70%);position:relative;overflow:hidden}
+.term::after{display:none;content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#f3dcaa22 50%,transparent 65%);transform:translateX(-100%);animation:shine 1.6s .4s ease forwards}
+@keyframes shine{to{transform:translateX(100%)}}
+.term small{display:block;font-size:12px;color:var(--au);letter-spacing:.12em}
+.term b{display:block;font-size:24px;font-weight:600;color:var(--au2);line-height:1.5}
+.term i{font-style:normal;font-size:13px;color:var(--mu)}
+.term p{margin:6px 0 0;color:var(--ink)}
+.term .eg{color:#c9bfa9;font-size:15px}
+.types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.types div{border:1px solid var(--ln);border-radius:6px;padding:8px 10px;display:grid;gap:2px}
+.types strong{font:500 22px var(--lat);color:var(--au2)}
+.types span{font-size:12px;color:var(--mu)}
+.chain{display:grid;gap:4px;justify-items:start}
+.chain button{border:1px solid #6d5a39;background:#171a24;border-radius:999px;padding:4px 14px;min-height:40px;text-align:left}
+.chain button em{font-style:normal;color:var(--au2)}
+.chain i{color:var(--au);font-style:normal;padding-left:18px;line-height:1}
+.chain .fin{border-color:var(--au);color:var(--au2)}
+.endb{display:flex;flex-wrap:wrap;gap:10px}
+</style>
+
+<style>
+.c{min-height:44px;border:1px solid #3d3a33;background:#131722;border-radius:999px;padding:0 16px;font-size:15px}
+.c:disabled{opacity:.38;cursor:default}
+.c.go{border-color:var(--au);color:var(--au2);background:#221d14;box-shadow:0 0 14px #d9b36f44}
+.c[aria-pressed=true]{border-color:var(--au);color:var(--au2);box-shadow:0 0 12px #d9b36f33}
+.c.a{border-color:#5b8796;color:var(--mr)}
+.c.b{border-color:#8f5a68;color:var(--ro)}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row.sp{justify-content:space-between}
+.stt{margin:0;font-size:14px;color:var(--mu);line-height:1.6}
+.stt b{color:var(--au2);font-weight:600}
+output{font:500 20px var(--lat);color:var(--au2)}
+input[type=range]{width:100%;accent-color:var(--au);min-height:36px;margin:0}
+.dk{display:block;overflow:visible}
+.dk line{stroke:var(--au);stroke-width:1.7}
+.dk circle{fill:var(--bg);stroke:var(--au);stroke-width:1.8}
+.dk text{fill:var(--au2);font:500 15px var(--lat);text-anchor:middle}
+.dk .ar{fill:none;stroke:var(--au);stroke-width:1.5}
+.tb{display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 10px;border-radius:10px;min-height:44px}
+.tb span{font:500 17px var(--lat)}
+</style>
+
+<style>
+#cue{position:relative;width:72px;height:72px;border:0;background:transparent;padding:0;transition:opacity .4s;flex:none}
+#cue[hidden]{display:block;opacity:0;pointer-events:none}
+#cue i{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;border:1.5px solid var(--au2);opacity:0;animation:ring 2.2s ease-out infinite}
+#cue i+i{animation-delay:1.1s}
+#cue b{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--au2);box-shadow:0 0 12px var(--au),0 0 26px #d9b36f88}
+@keyframes ring{0%{transform:scale(.4);opacity:.95}100%{transform:scale(2.4);opacity:0}}
+</style>
+
+
+<style>
+#gloss{border:1px solid #6d5a39;background:#10131b;color:var(--ink);border-radius:10px;padding:0;width:min(92vw,520px);max-height:86dvh}
+#gloss::backdrop{background:#000c}
+#gloss header{position:sticky;top:0;background:#10131b;justify-content:space-between;padding:0 8px 0 18px}
+#gloss header h2{margin:0;font-size:17px;color:var(--au2)}
+#glist,#hlist{padding:6px 18px 20px;display:grid;gap:10px}
+#hist{border:1px solid #6d5a39;background:#10131b;color:var(--ink);border-radius:10px;padding:0;width:min(92vw,520px);max-height:86dvh}
+#hist::backdrop{background:#000c}
+#hist header{position:sticky;top:0;background:#10131b;justify-content:space-between;padding:0 8px 0 18px}
+#hist header h2{margin:0;font-size:17px;color:var(--au2)}
+#hlist p{margin:0}
+#hlist .term::after{display:none}
+#glist .term::after{display:none}
+#quit{border:1px solid #6d5a39;background:#10131b;color:var(--ink);border-radius:12px;padding:22px 22px 18px;width:min(90vw,440px)}
+#quit::backdrop{background:#000c}
+#quit h2{margin:0 0 10px;font-size:20px;color:var(--au2)}
+#quit p{margin:0 0 8px;font-size:15px;line-height:1.8}
+#quit .row{justify-content:flex-end;margin-top:14px}
+#col{border:0;padding:0;margin:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;background:var(--bg);color:var(--ink)}
+#col::backdrop{background:#000}
+#col header{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;height:56px;padding:0 10px 0 18px;padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--ln);background:var(--bg)}
+#col header span{font-size:13px;color:var(--au);letter-spacing:.1em}
+#colbody:focus{outline:none}
+#colbody{max-width:620px;margin:auto;padding:22px 20px 80px;height:calc(100dvh - 56px);overflow-y:auto}
+#colbody .ck{margin:0;font-size:12px;color:var(--au);letter-spacing:.16em}
+#colbody h2{margin:4px 0 10px;font-size:clamp(26px,6.5vw,34px);line-height:1.35;color:var(--au2);font-weight:600}
+#colbody .lead2{margin:0 0 8px;color:#c9bfa9;font-size:16px;line-height:1.9;border-left:2px solid #6d5a39;padding-left:12px}
+#colbody h3{margin:30px 0 8px;font-size:18px;color:var(--au)}
+#colbody p{margin:0 0 14px;font-size:16.5px;line-height:2}
+.colk{border:1px solid #6d5a39;border-radius:10px;padding:14px 16px;background:linear-gradient(160deg,#1d1a14,#141823 70%)}
+.colk .c{border-color:var(--au);color:var(--au2);width:100%;text-align:left}
+.colk p{margin:8px 0 0;font-size:13px;color:var(--mu)}
+#colbody .fbox{margin:6px 0 18px;border:1px solid var(--ln);border-radius:10px;padding:14px;background:#11151e;display:grid;gap:10px;justify-items:center}
+#colbody .pair{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+#colbody figure{margin:0;display:grid;justify-items:center;gap:4px}
+#colbody figcaption{font-size:13px;color:var(--mu);text-align:center;line-height:1.5}
+.fig.fr{width:110px;height:110px}.fig.fbig{width:min(70vw,260px);height:auto}.fig.fmid{width:min(84vw,330px);height:auto}.fig.fmini{width:72px;height:72px}
+.spin{transition:transform 1s ease;transform-origin:0 0}
+.fl{fill:var(--au2);font:500 13px var(--lat);text-anchor:middle}
+#colbody .fnote{margin:0;font-size:13px;color:var(--mu);text-align:center;line-height:1.6}
+#colbody .rows{display:grid;gap:8px;width:100%}
+#colbody .rows div{display:grid;grid-template-columns:minmax(0,1fr) 1.4em minmax(0,1fr);align-items:center;gap:6px;font-size:14px;line-height:1.5}
+#colbody .rows span{color:#c9bfa9}#colbody .rows i{color:var(--au);font-style:normal;text-align:center}#colbody .rows b{color:var(--au2);font-weight:600}
+#colbody .nest{border:1px solid #3a3f4e;border-radius:10px;padding:8px 10px 10px;width:100%;display:grid;gap:8px}
+#colbody .nest.hot{border-color:var(--au);background:#1b1910}
+#colbody .nl{font-size:13px;color:var(--mu)}#colbody .hot>.nl{color:var(--au2);font-size:15px}#colbody .nl small{color:var(--mu);font-size:12px}
+#colbody .leafs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#colbody .leafs div{border:1px solid #5b4f37;border-radius:8px;padding:6px;font-size:14px;color:var(--au2);text-align:center;line-height:1.4}
+#colbody .leafs small{display:block;font-size:11px;color:var(--mu)}
+#colbody .here{margin:0;font-size:13px;color:var(--au);text-align:center}
+#colbody .pn{padding:4px 0}
+#colbody .tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid #5b4f37;display:grid;gap:10px;width:100%}
+#colbody .tl li{display:grid;gap:1px;position:relative}
+#colbody .tl li::before{content:"";position:absolute;left:-20px;top:8px;width:10px;height:10px;border-radius:50%;background:var(--au)}
+#colbody .tl b{font:500 15px var(--lat);color:var(--au2)}#colbody .tl span{font-size:14px;line-height:1.6}
+#colbody .pt{display:grid;gap:6px;width:100%}
+#colbody .pt div{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:8px;align-items:center;border:1px solid var(--ln);border-radius:8px;padding:6px 10px}
+#colbody .pt b{color:var(--au);font-size:14px}#colbody .pt span{font:500 18px var(--lat);color:var(--au2);letter-spacing:.04em}
+#colbody .pt .ex{border-color:var(--ro);background:#1f141a}#colbody .pt .ex b{color:var(--ro)}
+#colbody .pipe{list-style:none;margin:0;padding:0;display:grid;gap:4px;width:100%}
+#colbody .pipe li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;border:1px solid var(--ln);border-radius:10px;padding:8px}
+#colbody .pipe li.ar2{display:block;border:0;padding:0;text-align:center;color:var(--au)}
+#colbody .pipe .pg{display:grid;place-items:center}
+#colbody .pipe small{display:block;font-size:11px;color:var(--mu)}#colbody .pipe b{display:block;font-size:15px}#colbody .pipe em{display:block;font-style:normal;color:var(--au2);font-size:15px;margin-bottom:4px}
+.refs{display:grid;gap:6px;margin-top:10px}
+.refs>b{font-size:12px;color:var(--au);letter-spacing:.1em;font-weight:600}
+.rf{border:1px solid #5b4f37;background:#151924;border-radius:8px;min-height:42px;padding:6px 12px;text-align:left;font-size:14px;color:var(--au2);line-height:1.5}
+.rf i{display:block;font-style:normal;font-size:11px;color:var(--mu)}
+.term .refs{margin-top:12px;border-top:1px dashed #4a4334;padding-top:10px}
+.term .refs:empty{display:none}
+.term details.refs summary{font-size:13px;color:var(--au);cursor:pointer;list-style:none;min-height:32px}
+.term details.refs summary::after{content:' ＋';color:var(--mu)}
+.term details[open].refs summary::after{content:' －'}
+.colk .mh{margin:0 0 8px;font-size:14px;color:var(--au2)}
+.colk .rf{display:block;width:100%;margin-bottom:6px}
+.tw{border:0;background:none;padding:0;font:inherit;color:inherit;border-bottom:1px dashed var(--au);cursor:pointer;line-height:inherit}
+#jumpd,#note{border:1px solid #6d5a39;background:#10131b;color:var(--ink);border-radius:12px;padding:22px 22px 18px;width:min(90vw,440px)}
+#jumpd::backdrop,#note::backdrop{background:#000c}
+#jumpd h2,#note h2{margin:0 0 10px;font-size:19px;color:var(--au2)}
+#jumpd p,#note p{margin:0 0 8px;font-size:15px;line-height:1.8}
+#jumpd .row,#note .row{justify-content:flex-end;margin-top:14px}
+#resume2{width:100%;min-height:50px;border:1px solid #5b4f37;background:#151924;border-radius:10px;color:var(--au2);font-size:15px;text-align:left;padding:6px 16px;margin:-12px 0 22px}
+#resume2 small{display:block;font-size:12px;color:var(--mu)}
+#pop{border:1px solid #6d5a39;background:#10131b;color:var(--ink);border-radius:14px;padding:18px 20px 16px;width:min(92vw,440px);margin:auto auto 18px}
+#pop::backdrop{background:#000a}
+#pop .pk{margin:0;font-size:12px;color:var(--au);letter-spacing:.14em}
+#pop h3{margin:2px 0 8px;font-size:22px;color:var(--au2)}
+#pop p{margin:0 0 12px;font-size:16px;line-height:1.85}
+#pop .rf{display:block;width:100%;margin-bottom:8px}
+#pop .row{justify-content:flex-end}
+.tw{border:0;background:none;padding:0;font:inherit;color:inherit;border-bottom:1.5px dotted var(--au);cursor:pointer;line-height:inherit}
+.tw::after{content:"?";display:inline-grid;place-items:center;width:1.1em;height:1.1em;margin-left:2px;border-radius:50%;background:#3a3020;color:var(--au2);font-size:.62em;vertical-align:super;line-height:1}
+.twhint{display:block;margin-top:10px;font-size:13px;color:var(--au)}
+.brk{border:1px solid var(--au);border-radius:12px;padding:16px;background:linear-gradient(160deg,#241e12,#141823 70%)}
+.brk .bk{margin:0 0 6px;font-size:18px;color:var(--au2);font-weight:600}
+.brk p{margin:0 0 12px;font-size:15px;line-height:1.8}
+.brk .endb{flex-direction:column;align-items:stretch}
+.tb small.tn,.c small.tn{display:block;font:500 13px var(--lat);color:var(--au2)}
+#st.noframe #vigC,#st.noframe #rimC{display:none}
+#home li.gh{font-size:13px;color:var(--au);padding:10px 2px 0;letter-spacing:.06em}
+#panew{position:relative;flex:1;min-height:0;width:min(100%,560px);display:flex}
+#sbar{position:absolute;right:3px;top:8px;bottom:8px;width:4px;border-radius:2px;background:#ffffff18;opacity:0;transition:opacity .3s;pointer-events:none}
+#sbar.on{opacity:1}#sbar i{position:absolute;left:0;right:0;border-radius:2px;background:var(--au)}
+#more2{margin-right:auto;margin-left:4px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:1px solid #5b4f37;animation:nudge 1.6s ease-in-out infinite;color:var(--au2);background:#0d1017f0;border:1px solid #5b4f37;padding:0;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .3s}
+#more2.on{opacity:1}
+.row.sp.fix{flex-wrap:nowrap}.row.sp.fix>.stt{flex:1}.row.sp.fix>button{flex:none}
+@keyframes nudge{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+#panew::after{content:'';position:absolute;left:0;right:0;bottom:0;height:22px;pointer-events:none;background:linear-gradient(#0d101700,#0d1017cc);opacity:0;transition:opacity .3s}
+#panew.can::after{opacity:1}
+.row.tabsc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.row.tabsc::-webkit-scrollbar{display:none}.tabsc .c{flex:none}
+.row.sp:has(.plan){flex-wrap:nowrap}.row.sp:has(.plan)>.stt{flex:1;text-align:right}.row.sp>.plan,.row.sp>div{flex:none}
+:is(#st,.fig) .lbl{font-size:18px}
+#glist .lock{border:1px dashed #3d3a33;border-radius:6px;padding:12px 16px;color:#5d5749}
+#glist .term.hl{box-shadow:0 0 0 1px var(--au),0 0 18px #d9b36f44}
+</style>
+<dialog id="quit" aria-labelledby="qtitle"><h2 id="qtitle">ここで中断しますか？</h2><p>ここまでの記録は残ります。</p><p>次にこのページをひらいたときは、目次の「つづきから」を押すと、この章のはじめから再開できます。</p><div class="row"><button class="c" id="qno">つづける</button><button class="c go" id="qyes">中断する</button></div></dialog>
+<dialog id="col" aria-labelledby="coltitle"><header><span id="coltitle">読みもの</span><button class="c" id="colclose">閉じる</button></header><article id="colbody" tabindex="-1" autofocus></article></dialog>
+<dialog id="jumpd" aria-labelledby="jt"><h2 id="jt"></h2><p>いまの章は、目次の「寄り道の前の章にもどる」から、章のはじめで再開できます。</p><div class="row"><button class="c" id="jno">やめる</button><button class="c go" id="jyes">移動する</button></div></dialog>
+<dialog id="note" aria-labelledby="nt"><h2 id="nt">まだ開いていません</h2><p>この章は、パート①を読み終えると開きます。いまは、ここで説明している、ということだけ覚えておいてください。</p><div class="row"><button class="c" id="nok">閉じる</button></div></dialog>
+<dialog id="pop" aria-label="ことば"><div id="popbody"></div><div class="row"><button class="c" id="popclose">閉じる</button></div></dialog>
+<dialog id="hist" aria-labelledby="htitle"><header><h2 id="htitle">この章の文</h2><button class="c" id="hclose">閉じる</button></header><div id="hlist"></div></dialog>
+<dialog id="gloss" aria-labelledby="gtitle"><header><h2 id="gtitle">用語帳</h2><button class="c" id="gclose">閉じる</button></header><div id="glist"></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+if(!window.claude){const ba=$('backApp');try{const r=document.referrer&&new URL(document.referrer);if(r&&r.origin===location.origin)ba.href=r.href;}catch(e){}ba.hidden=false;}
+const svg=$('st'),L=$('L'),ctrl=$('ctrl'),lines=$('lines'),cue=$('cue'),pane=$('pane'),box=$('stagebox');
+const D=Math.PI/180,PI=Math.PI;
+const N=v=>Math.round(v*10)/10;
+const P=p=>N(p[0])+' '+N(p[1]);
+const rot=a=>[Math.cos(a),-Math.sin(a),Math.sin(a),Math.cos(a)];
+const refl=a=>[Math.cos(2*a),Math.sin(2*a),Math.sin(2*a),-Math.cos(2*a)];
+const mul=(A,B)=>[A[0]*B[0]+A[1]*B[2],A[0]*B[1]+A[1]*B[3],A[2]*B[0]+A[3]*B[2],A[2]*B[1]+A[3]*B[3]];
+const ap=(M,p)=>[M[0]*p[0]+M[1]*p[1],M[2]*p[0]+M[3]*p[1]];
+const I2=[1,0,0,1];
+const u=a=>[Math.cos(a),Math.sin(a)];
+const sc=(p,k)=>[p[0]*k,p[1]*k];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const key=g=>g.map(v=>Math.round(v*1000)+0).join(',');
+const SUB={1:'₁',2:'₂',3:'₃',4:'₄',5:'₅',6:'₆',7:'₇',8:'₈'};
+const TN=t=>({A1A1:'A₁×A₁',A2A1:'A₂×A₁',A1A1A1:'A₁×A₁×A₁'})[t]||t[0]+SUB[t.slice(1)];
+const TYPE_OF={3:'A2',4:'B2',6:'G2'};
+
+/* ---------- words ---------- */
+const TERMS={
+ kyoei:['鏡映','きょうえい','鏡にうつして、左右を裏返すこと。','水たまりに映る、さかさまの街。'],
+ taisho:['対称性','たいしょうせい','回したり映したりしても、見た目が変わらない性質。','雪の結晶は、60°回しても同じ形。'],
+ dynkin:['ディンキン図形','','万華鏡に鏡を何枚置くか、鏡どうしを何度で組むか。その組み方を表す設計図を、数学者は「ディンキン図形」と名づけました。鏡の数は丸の数で、鏡どうしの角度は丸をつなぐ線の本数（なし・ー・＝・≡）で表します。線なしは90°、1本は60°、2本は45°、3本は30°です。','少ない記号で曲をまるごと伝える、楽譜のようなもの。'],
+ kata:['型（A₂・B₂・G₂ …）','かた','設計図につけた型番。アルファベットは組み方の種類、小さな数字は鏡の枚数。','家具の品番。名前を聞けば、形がわかる。'],
+ gun:['群','ぐん','形をくずさずに保てる動き（回す・裏返す・何もしない）を、ぜんぶ集めた一覧。どの2つを続けてやっても、また一覧の中の動きになる。','正三角形をぴたりと元の場所に重ねる動きは、何もしない・120°回す・240°回す・3本の線で裏返す、の6通り。A₂の万華鏡の6通りと、ちょうど同じ数です。'],
+ weyl:['ワイル群','','その万華鏡でできる「映し方」の全リスト。ワイルは数学者の名前。','A₂なら6通り。ボタンは二つでも、行き着く先は6つだけ。'],
+ kido:['軌道','きどう','ひとつの点を鏡に映しつづけて生まれる、分身たちのあつまり。','三面鏡をのぞくと、自分の姿がいくつも並んで見える。その一人ひとりが分身。'],
+ jigen:['次元','じげん','その世界で、まっすぐ動ける向きの数。線は1、紙の上は2、私たちの空間は3。','線の上のアリは、前と後ろにしか進めない。紙の上のアリは、前後と左右。私たちは、さらに上と下にも動ける。'],
+ label:['ラベル','','点を、それぞれの鏡からどれだけ離して置くか。設計図の丸の上に数で書く。','0なら、点は鏡の上。分身が重なって、数が減る。'],
+ tamentai:['多面体','ためんたい','平らな面で囲まれた立体。','サイコロ、サッカーボール。'],
+ kessho:['結晶の制限','けっしょうのせいげん','繰り返し模様が持てる回転対称は、2・3・4・6回だけ、という決まり。','正五角形のタイルでは、床をすき間なく埋められない。'],
+ wythoff:['ウィトホフの作図','','設計図の丸に印をつけるかどうかで、同じ鏡から別の立体を生みだす方法。ウィトホフは数学者の名前。','同じ型紙でも、切り込みを変えると別の形になる。'],
+ root:['ルート','','鏡にまっすぐ突き刺さる矢印。鏡1枚につき、両向きに2本。全部の集まりを「ルート系」と呼ぶ。','鏡の向きを、矢印で書きとめたもの。'],
+ reigai:['例外型','れいがいがた','規則正しい家族（A・B・C・D）からはみ出した、5つだけの特別な型。E₆・E₇・E₈・F₄・G₂。','家系図の外にいる、ふしぎな親戚。'],
+ junkessho:['準結晶','じゅんけっしょう','繰り返さないのに、秩序のある並び。ふつうの結晶にはありえない五回・十回の対称も持てる。','1982年にシェヒトマンが実際の合金で見つけ、2011年のノーベル化学賞に。'],
+ coxeter:['コクセター平面','','立体や4次元の形の影が、くるりと回しても重なる形に整う、特別な向きの壁。コクセターも数学者の名前。','サイコロの角をまっすぐ壁に向けると、影は正六角形になる。'],
+};
+const TORDER=['kyoei','taisho','dynkin','kata','gun','weyl','kido','label','tamentai','jigen','coxeter','kessho','wythoff','root','reigai','junkessho'];
+const termHTML=(k,cls)=>{let [n,y,a,e]=TERMS[k],rb=refBtns(REFMAP[k]);return `<div class="term ${cls||''}" data-k="${k}"><small>${cls&&cls.startsWith('g')?'':'新しい言葉'}</small><b>${n}</b>${y?`<i>${y}</i>`:''}<p>${a}</p><p class="eg">たとえば ── ${e}</p>${rb?(cls&&cls.startsWith('g')?`<div class="refs"><b>この言葉が出てくるところ</b>${rb}</div>`:`<details class="refs"><summary>この言葉が出てくるところ</summary>${rb}</details>`):''}</div>`;};
+
+/* ---------- motif ---------- */
+const MOT=[[0,-17],[[13,-13],[16,4],[5,14]],[[-1,20],[-13,16],[-11,7]],[[-9,1],[-2,2],[-3,8]]];
+function motif(M,c,s){const q=v=>ap(M,[c[0]+v[0]*s,c[1]+v[1]*s]);let d='M'+P(q(MOT[0]));for(let k=1;k<MOT.length;k++)d+='C'+MOT[k].map(v=>P(q(v))).join(' ');let h=q(MOT[0]);return `<path d="${d}" class="mo"/><circle cx="${N(h[0])}" cy="${N(h[1])}" r="${N(3*s)}" class="mh"/>`;}
+
+/* ---------- kaleidoscope ---------- */
+/* a mirror drawn as a standing glass plate seen from above: shadow, silvered body, sheen, coloured frame */
+const MCOL={B:'#9fd6ea',R:'#ec97ad',S:'#cfdbe3'};
+function mirror(a,r0,r1,k,hot){let deg=N(a/D),L=r1-r0,c=MCOL[k],g=[.22,.5,.78].map(t=>N(r0+L*t)).map(x=>`<path d="M${x} -5.5L${N(+x+9)} 5.5" stroke="#fff" stroke-opacity=".55" stroke-width="1.6"/>`).join('');
+ return `<g transform="rotate(${deg})"><rect x="${N(r0)}" y="1" width="${N(L)}" height="13" rx="3" fill="#000" fill-opacity=".38"/>`+
+  `<rect x="${N(r0)}" y="-7" width="${N(L)}" height="14" rx="3" fill="none" stroke="${c}" stroke-width="${hot?9:4}" stroke-opacity="${hot?.75:.45}" filter="url(#gl)"/>`+
+  `<rect x="${N(r0)}" y="-7" width="${N(L)}" height="14" rx="3" fill="url(#mg${k})" stroke="${c}" stroke-width="1.2"/>`+
+  `<line x1="${N(r0+5)}" y1="-4.2" x2="${N(r1-5)}" y2="-4.2" stroke="#fff" stroke-opacity=".85" stroke-width="1.3"/>${g}</g>`;}
+
+function kaleido(th,o){o=o||{};let a0=-PI/2-th/2,R=182,out='',J=Math.ceil(PI/th)+1;
+ let pc=sc(u(a0+th/2),o.r||110),s=o.s||clamp(th/(60*D),.55,1.15);
+ for(let j=-J;j<=J;j++){if(j===0||j===1)continue;if(Math.abs(j*th-th/2)>PI+.01)continue;let e=sc(u(a0+j*th),R);out+=`<line x2="${N(e[0])}" y2="${N(e[1])}" class="gh"/>`;}
+ let mots='';
+ for(let j=-J;j<J;j++){let rel=(j+.5)*th;if(rel>PI+1e-6||rel<=-PI-1e-6)continue;let M=j%2===0?rot(j*th):mul(rot((j+1)*th),refl(a0));let op=1-Math.min(.5,Math.abs(rel)/PI*.5);mots+=`<g opacity="${N(op)}">${motif(M,pc,s)}</g>`;}
+ let e0=sc(u(a0),R),e1=sc(u(a0+th),R);
+ let real=mirror(a0,5,184,'B',o.hl===0)+mirror(a0+th,5,184,'R',o.hl===1)+`<circle r="5" fill="#ece3cf"/>`;
+ return (o.clean?'<circle r="176" class="ring"/>':'')+out+mots+real;}
+
+/* ---------- plan (Dynkin diagram) ---------- */
+const MC=['#9fd6ea','#ec97ad','#b4dc8c','#e9c98c'];
+function dynkParts(t,lab,cols,fill){let nodes=[],edges=[];
+ if(t==='A1A1')nodes=[[0,0],[1.4,0]];
+ else if(t==='A1A1A1')nodes=[[0,0],[1.4,0],[2.8,0]];
+ else if(t==='A2A1'){nodes=[[0,0],[1,0],[2.4,0]];edges=[[0,1,1,0]];}
+ else{let T=t[0],n=+t.slice(1);
+  if(T==='D'){for(let i=0;i<n-2;i++)nodes.push([i,0]);nodes.push([n-2.3,-.7],[n-2.3,.7]);for(let i=0;i<n-3;i++)edges.push([i,i+1,1,0]);edges.push([n-3,n-2,1,0],[n-3,n-1,1,0]);}
+  else if(T==='E'){for(let i=0;i<n-1;i++)nodes.push([i,0]);nodes.push([2,1]);for(let i=0;i<n-2;i++)edges.push([i,i+1,1,0]);edges.push([2,n-1,1,0]);}
+  else{for(let i=0;i<n;i++)nodes.push([i,0]);for(let i=0;i<n-1;i++)edges.push([i,i+1,1,0]);
+   if(T==='B')edges[n-2]=[n-2,n-1,2,1];if(T==='C')edges[n-2]=[n-2,n-1,2,-1];if(T==='G')edges[0]=[0,1,3,1];if(T==='F')edges[1]=[1,2,2,1];}}
+ let U=40,P2=nodes.map(([x,y])=>[x*U,y*U]),xs=P2.map(p=>p[0]),ys=P2.map(p=>p[1]),x0=Math.min(...xs)-20,x1=Math.max(...xs)+20,y0=Math.min(...ys)-(lab?40:18),y1=Math.max(...ys)+18,o='';
+ for(let [a,b,m,dir] of edges){let [xa,ya]=P2[a],[xb,yb]=P2[b];for(let k=0;k<m;k++){let off=(k-(m-1)/2)*5;o+=`<line x1="${xa}" y1="${ya+off}" x2="${xb}" y2="${yb+off}"/>`;}
+  if(dir){let mx=(xa+xb)/2,s=dir;o+=`<path d="M${mx-6*s} ${ya-9}L${mx+6*s} ${ya}L${mx-6*s} ${ya+9}" class="ar"/>`;}}
+ P2.forEach(([x,y],i)=>{let c=cols?cols[i]:'#d9b36f',f=fill?fill[i]:0;o+=`<circle data-n="${i}" cx="${x}" cy="${y}" r="11" style="stroke:${c};fill:${f?c:'#0d1017'}"/>`;if(lab)o+=`<text x="${x}" y="${y-20}">${lab[i]}</text>`;});
+ return {o,x0,y0,W:x1-x0,H:y1-y0};}
+function dynk(t,lab,h,cols,fill){h=h||44;let q=dynkParts(t,lab,cols,fill);return `<svg class="dk" viewBox="${q.x0} ${q.y0} ${q.W} ${q.H}" width="${Math.round(q.W*h/q.H)}" height="${h}" aria-hidden="true">${q.o}</svg>`;}
+function plan(t,o){o=o||{};return `<figure class="plan"><figcaption><b>設計図</b><span>${TN(t)}</span></figcaption>${dynk(t,o.lab,o.h||40,o.cols,o.fill)}</figure>`;}
+
+/* ---------- groups ---------- */
+function group(n){let th=PI/n,a0=-PI/2-th/2,gs=[refl(a0),refl(a0+th)],G=new Map([[key(I2),I2]]),q=[I2];
+ while(q.length){let g=q.pop();for(let s of gs){let h=mul(g,s),k=key(h);if(!G.has(k)){G.set(k,h);q.push(h);}}}return [...G.values()];}
+
+/* ---------- 3D / 4D ---------- */
+const m3=(A,B)=>{let C=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)C.push(A[i*3]*B[j]+A[i*3+1]*B[3+j]+A[i*3+2]*B[6+j]);return C;};
+const rx=a=>[1,0,0,0,Math.cos(a),-Math.sin(a),0,Math.sin(a),Math.cos(a)];
+const ry=a=>[Math.cos(a),0,Math.sin(a),0,1,0,-Math.sin(a),0,Math.cos(a)];
+const a3=(R,v)=>[R[0]*v[0]+R[1]*v[1]+R[2]*v[2],R[3]*v[0]+R[4]*v[1]+R[5]*v[2],R[6]*v[0]+R[7]*v[1]+R[8]*v[2]];
+function rod(ax,an){let [x,y,z]=ax,c=Math.cos(an),s=Math.sin(an),t=1-c;return [t*x*x+c,t*x*y-s*z,t*x*z+s*y,t*x*y+s*z,t*y*y+c,t*y*z-s*x,t*x*z-s*y,t*y*z+s*x,t*z*z+c];}
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+const perms=a=>a.length<2?[a]:a.flatMap((x,i)=>perms(a.filter((_,k)=>k!==i)).map(r=>[x,...r]));
+function permGraph(n){let ps=perms([...Array(n).keys()]),c=(n-1)/2,E=[];
+ for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){let d=[];for(let k=0;k<n;k++)if(ps[i][k]!==ps[j][k])d.push(k);if(d.length===2&&Math.abs(ps[i][d[0]]-ps[i][d[1]])===1)E.push([i,j]);}
+ return {V:ps.map(p=>p.map(x=>x-c)),E};}
+function hull(pts){let p=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]),cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
+ for(let q of p){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q);}
+ for(let q of p.reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q);}
+ return lo.slice(0,-1).concat(up.slice(0,-1));}
+function draw3(V,E,R,s,o){o=o||{};let Pp=V.map(v=>a3(R,v)),zs=Pp.map(p=>p[2]),zm=Math.max(...zs.map(Math.abs))||1,out='';
+ if(o.shadow){let h=hull(Pp.map(p=>[p[0]*s,p[1]*s]));out+=`<path d="M${h.map(P).join('L')}Z" class="shadow${o.on?' on':''}"/>`;}
+ if(o.edges!==false){let es=E.map(([a,b])=>[a,b,(zs[a]+zs[b])/2]).sort((x,y)=>x[2]-y[2]);
+  for(let [a,b,z] of es){let t=(z/zm+1)/2;out+=`<line x1="${N(Pp[a][0]*s)}" y1="${N(Pp[a][1]*s)}" x2="${N(Pp[b][0]*s)}" y2="${N(Pp[b][1]*s)}" class="e3" stroke-opacity="${(.2+.7*t).toFixed(2)}" stroke-width="${N(1+1.4*t)}"/>`;}}
+ Pp.map((p,i)=>[p,i]).sort((x,y)=>x[0][2]-y[0][2]).forEach(([p])=>{let t=(p[2]/zm+1)/2;out+=`<circle cx="${N(p[0]*s)}" cy="${N(p[1]*s)}" r="${N(2+3*t)}" class="pt" opacity="${N(.35+.65*t)}"/>`;});
+ return out;}
+const A3=permGraph(4),B3=[[1,-1,0,0],[1,1,-2,0],[1,1,1,-3]].map(b=>{let n=Math.hypot(...b);return b.map(x=>x/n);});
+const A3V=A3.V.map(v=>B3.map(b=>dot(v,b)));
+const CUBE={V:[],E:[]};for(let i=0;i<8;i++)CUBE.V.push([i&1?1:-1,i&2?1:-1,i&4?1:-1]);for(let i=0;i<8;i++)for(let j=i+1;j<8;j++)if([1,2,4].includes(i^j))CUBE.E.push([i,j]);
+const A4=permGraph(5);
+const CU=[0,1,2,3,4].map(k=>Math.cos(2*PI*k/5)),CV=[0,1,2,3,4].map(k=>Math.sin(2*PI*k/5));
+const RU=[.8,-.3,.5,-.6,-.4],RV=[.1,.7,-.5,.2,-.5];
+function plane(U,V){let m=a=>{let k=a.reduce((s,x)=>s+x,0)/a.length;return a.map(x=>x-k);};U=m(U);V=m(V);let nu=Math.hypot(...U);U=U.map(x=>x/nu);let d=dot(V,U);V=V.map((x,i)=>x-d*U[i]);let nv=Math.hypot(...V);return [U,V.map(x=>x/nv)];}
+const proj4=t=>{let [U,V]=plane(RU.map((x,i)=>(1-t)*x+t*CU[i]),RV.map((x,i)=>(1-t)*x+t*CV[i]));return A4.V.map(v=>[dot(v,U),-dot(v,V)]);};
+const COX=proj4(1),COXR=Math.max(...COX.map(p=>Math.hypot(...p)));
+const S4=176/Math.max(...[0,.25,.5,.75,1].map(t=>Math.max(...proj4(t).map(p=>Math.hypot(...p)))));
+function draw4(pts,s,on){let o='';for(let [a,b] of A4.E)o+=`<line x1="${N(pts[a][0]*s)}" y1="${N(pts[a][1]*s)}" x2="${N(pts[b][0]*s)}" y2="${N(pts[b][1]*s)}" class="e4${on?' on':''}"/>`;for(let p of pts)o+=`<circle cx="${N(p[0]*s)}" cy="${N(p[1]*s)}" r="2.4" class="pt"/>`;return o;}
+
+/* ---------- sigil ---------- */
+const SHELLS=[...new Set(COX.map(p=>Math.round(Math.hypot(...p)*1e4)/1e4))].filter(r=>r>1e-6).sort((a,b)=>a-b);
+const SEL=[0,1,2,3].map(i=>SHELLS[Math.round(i*(SHELLS.length-1)/3)]);
+function sigil(layer){let s=150/COXR,o='',pts=COX.map(p=>sc(p,s)),pa=(r,a)=>P(sc(u(a),r)),rs=SEL.map(r=>r*s);
+ if(layer>=4)o+='<circle r="196" fill="url(#sg)"/>';
+ if(layer===2)o+=SHELLS.map(r=>`<circle r="${N(r*s)}" fill="none" stroke="#d9b36f" stroke-dasharray="3 5" stroke-opacity="${SEL.includes(r)?.85:.3}" stroke-width="${SEL.includes(r)?1.4:1}"/>`).join('');
+ if(layer>=3){let g='<circle r="190"/><circle r="183" stroke-opacity=".5"/>'+`<circle r="${N(rs[2])}" stroke-opacity=".45"/>`;
+  for(let k=0;k<10;k++){let a=-PI/2+k*PI/5,b=a+PI/10;
+   g+=`<path d="M${pa(rs[1],a)}Q${pa(rs[3]*1.02,a-.24)} ${pa(rs[3],a)}Q${pa(rs[3]*1.02,a+.24)} ${pa(rs[1],a)}"/>`;
+   g+=`<path d="M${pa(rs[0]+7,b)}L${pa(rs[0],b+.09)}L${pa(rs[0]-7,b)}L${pa(rs[0],b-.09)}Z"/>`;
+   g+=`<circle cx="${N(Math.cos(a)*rs[1])}" cy="${N(Math.sin(a)*rs[1])}" r="5"/>`;
+   g+=`<path d="M${pa(rs[3],a)}L${pa(rs[3],a+3*PI/5)}" stroke-opacity=".45"/>`;
+   g+=`<circle cx="${N(Math.cos(b)*190)}" cy="${N(Math.sin(b)*190)}" r="3.2" fill="#d9b36f" stroke="none"/>`;}
+  o+=`<g fill="none" stroke="${layer>=4?'#f0c3a6':'#d9b36f'}" stroke-width="1.4" ${layer>=4?'filter="url(#gl)"':''}>${g}</g>`;}
+ let po=layer>=4?0:layer===3?.18:1;
+ if(po)for(let p of pts)o+=`<circle cx="${N(p[0])}" cy="${N(p[1])}" r="2.4" class="pt" opacity="${po}"/>`;
+ if(layer>=4){for(let r of rs)o+=`<circle r="${N(r)}" fill="none" stroke="#9fd6ea" stroke-opacity=".28" stroke-dasharray="2 6"/>`;o+='<circle r="9" fill="#f3dcaa" filter="url(#gl2)" opacity=".9"/>';}
+ return o;}
+
+/* ---------- 0D → 4D ---------- */
+const TILT=t=>m3(rx(-.42*t),ry(.62*t));
+
+
+/* flat, picture-book ant for 0-2 dimensions (side view, head on the right) */
+const AF='#a99d93',AO='#2e1d14';
+function antFlat(x,y,dir,k,ph){let sw=a=>Math.sin(ph+a)*10,leg=(bx,ex,a)=>`<path d="M${bx} 6L${ex} 19" transform="rotate(${N(sw(a))} ${bx} 6)" fill="none" stroke="${AO}" stroke-width="3" stroke-linecap="round"/>`;
+ return `<g transform="translate(${N(x)},${N(y)}) scale(${N(dir*k)},${N(k)})"><g style="filter:drop-shadow(0 0 3px #f3dcaa66)">
+ ${leg(-9,-12,0)}${leg(0,0,PI)}${leg(7,10,0)}
+ <path d="M11 -14L7 -27" fill="none" stroke="${AO}" stroke-width="2.6" stroke-linecap="round"/><path d="M7 -27Q3 -31 -1 -29" fill="none" stroke="${AO}" stroke-width="3.4" stroke-linecap="round"/>
+ <path d="M21 -15L25 -27" fill="none" stroke="${AO}" stroke-width="2.6" stroke-linecap="round"/><path d="M25 -27Q29 -31 33 -29" fill="none" stroke="${AO}" stroke-width="3.4" stroke-linecap="round"/>
+ <ellipse cx="-17" cy="0" rx="14" ry="10.5" fill="${AF}" stroke="${AO}" stroke-width="2.6"/>
+ <path d="M-21 -9.6Q-16.5 0 -21 9.6M-12 -10Q-8 0 -12 10" fill="none" stroke="${AO}" stroke-width="2"/>
+ <circle cx="1" cy="2" r="6.5" fill="${AF}" stroke="${AO}" stroke-width="2.6"/>
+ <circle cx="16" cy="-3" r="12.5" fill="${AF}" stroke="${AO}" stroke-width="2.6"/>
+ <g transform="scale(${dir},1) translate(${dir<0?-32:0},0)"><circle cx="11.5" cy="-4.5" r="1.9" fill="${AO}"/><circle cx="20.5" cy="-4.5" r="1.9" fill="${AO}"/>
+ <circle cx="8.6" cy="0" r="2.4" fill="#f29a9a"/><circle cx="23.4" cy="0" r="2.4" fill="#f29a9a"/><path d="M12.5 0Q16 4.2 19.5 0" fill="none" stroke="${AO}" stroke-width="1.8" stroke-linecap="round"/></g>
+ </g></g>`;}
+/* a chibi ant built in 3D: big round head, shiny eyes, blush; turns with the direction it walks */
+const v3=(a,b,k=1)=>a.map((x,i)=>x+b[i]*k),nz3=v=>{let l=Math.hypot(...v)||1;return v.map(x=>x/l);},cr3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function antPos(h,t){let s=.78,a=t*1.5;if(h.dim===1)return [s*Math.sin(a*.9),0,0,0];if(h.dim===2)return [s*Math.sin(a),s*Math.sin(a*1.47+1),0,0];
+ let p=[s*Math.sin(a),s*Math.sin(a*1.37+1),s*Math.sin(a*.83+2),0];if(h.dim>=4){let f=((t*.07)%1+1)%1;p[3]=(.85-1.7*f)*h.t;}return p;}
+function antDraw(h,pos,fwd,up,w,ph,op){let n=h.dim,S=n>=4?58:70,cp=Math.cos(h.phi),sp=Math.sin(h.phi);
+ const pr=v=>{let [x,y,z]=v,X=cp*x-sp*w,W=sp*x+cp*w,f=3/(3-W),q=a3(h.R,[X*f,y*f,z*f]);return [q[0]*S,q[1]*S,q[2],f*S];};
+ fwd=nz3(fwd);let side=nz3(cr3(up,fwd));up=cr3(fwd,side);const U=.085,at=(a,b,c)=>v3(v3(v3(pos,fwd,a*U),up,b*U),side,c*U);
+ let it=[],ball=(c,r,fill,extra)=>{let p=pr(c);it.push([p[2],`<circle cx="${N(p[0])}" cy="${N(p[1])}" r="${N(r*U*p[3])}" fill="${AF}" stroke="${AO}" stroke-width="2.2"/>`+(extra?extra(p):'')]);};
+ // legs (tripod gait)
+ [[.9,1],[0,-1],[-.8,1]].forEach(([fx,par],i)=>[-1,1].forEach(sd=>{let lift=Math.max(0,Math.sin(ph+(par*sd>0?0:PI)))*.8,sw=Math.cos(ph+(par*sd>0?0:PI))*.45;
+  let A=at(fx,-.1,sd*.5),K=at(fx+(i-1)*.4+sw*.4,.5+lift,sd*1.45),F=at(fx+(i-1)*.8+sw*.8,-.9+lift*.5,sd*1.9),a=pr(A),k=pr(K),f=pr(F);
+  it.push([(a[2]+f[2])/2,`<path d="M${N(a[0])} ${N(a[1])}L${N(k[0])} ${N(k[1])}L${N(f[0])} ${N(f[1])}" fill="none" stroke="${AO}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`]);}));
+ ball(at(-2.7,.5,0),1.7,'');ball(at(-1,.15,0),.55,'url(#antB)');ball(at(.1,.25,0),.85,'url(#antB)');
+ // antennae
+ [-1,1].forEach(sd=>{let A=at(2.3,2.5,sd*.7),B=at(2.6,3.9,sd*1.4),C=at(3.5,4.3,sd*1.9),a=pr(A),b=pr(B),c=pr(C);
+  it.push([(a[2]+c[2])/2,`<path d="M${N(a[0])} ${N(a[1])}Q${N(b[0])} ${N(b[1])} ${N(c[0])} ${N(c[1])}" fill="none" stroke="${AO}" stroke-width="2.4" stroke-linecap="round"/><circle cx="${N(c[0])}" cy="${N(c[1])}" r="${N(.4*U*c[3])}" fill="${AO}"/>`]);});
+ // head with face
+ let H=at(2.1,.9,0),hr=1.95;
+ ball(H,hr,'url(#antH)',p=>{let o='',hd=p[2];
+  const face=(a,b,c)=>{let q=pr(v3(v3(v3(H,fwd,a*hr*U),up,b*hr*U),side,c*hr*U));return [q,q[2]-hd];};
+  for(let sd of [-1,1]){let [e,dz]=face(.78,.12,sd*.46);if(dz<=.002)continue;let fo=clamp(dz/(.75*hr*U),.35,1),r=.36*hr*U*p[3];
+   o+=`<ellipse cx="${N(e[0])}" cy="${N(e[1])}" rx="${N(r*.42*fo)}" ry="${N(r*.5)}" fill="${AO}"/>`;
+   let [b,dz2]=face(.6,-.38,sd*.68);if(dz2>0)o+=`<ellipse cx="${N(b[0])}" cy="${N(b[1])}" rx="${N(r*.7)}" ry="${N(r*.42)}" fill="#f29a9a"/>`;}
+  let [m,dzm]=face(.97,-.28,0);if(dzm>0){let r=.12*hr*U*p[3];o+=`<path d="M${N(m[0]-r*1.4)} ${N(m[1]-r*.4)}Q${N(m[0])} ${N(m[1]+r*1.5)} ${N(m[0]+r*1.4)} ${N(m[1]-r*.4)}" fill="none" stroke="${AO}" stroke-width="1.8" stroke-linecap="round"/>`;}
+  return o;});
+ it.sort((a,b)=>a[0]-b[0]);let zc=pr(pos)[2];
+ return {z:zc,svg:`<defs><radialGradient id="antB" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffc49a"/><stop offset=".55" stop-color="#e98a5a"/><stop offset="1" stop-color="#b85a35"/></radialGradient><radialGradient id="antH" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#ffd2ae"/><stop offset=".6" stop-color="#f09a68"/><stop offset="1" stop-color="#c4663c"/></radialGradient></defs><g opacity="${N(op??1)}" style="filter:drop-shadow(0 0 3px #f3dcaa55)">${it.map(x=>x[1]).join('')}</g>`};}
+const ROUTE=(()=>{let P=[[-.5,1,.5],[1,1,.5],[1,-1,.5],[.2,-1,-1],[-.4,1,-1],[-.5,1,.5]],F=[[1,1],[0,1],[1,-1],[2,-1],[1,1]],seg=[],L=0;
+ for(let k=0;k<5;k++){let a=P[k],b=P[k+1],l=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),nn=[0,0,0];nn[F[k][0]]=-F[k][1];seg.push({a,b,l,s0:L,f:F[k],n:nn,d:nz3([b[0]-a[0],b[1]-a[1],b[2]-a[2]])});L+=l;}return {seg,L};})();
+function routeAt(s){let {seg,L}=ROUTE;s=((s%L)+L)%L;let k=seg.findIndex(g=>s<g.s0+g.l);if(k<0)k=seg.length-1;let g=seg[k],u=(s-g.s0)/g.l,p=g.a.map((x,i)=>x+(g.b[i]-x)*u),sl=s-g.s0,B=.18;
+ let up=g.n,fw=g.d;if(sl<B){let pv=seg[(k+4)%5],w=.5+.5*sl/B;up=nz3(v3(pv.n.map(x=>x*(1-w)),g.n,w));fw=nz3(v3(pv.d.map(x=>x*(1-w)),g.d,w));}
+ else if(g.l-sl<B){let nx=seg[(k+1)%5],w=.5+.5*(g.l-sl)/B;up=nz3(v3(nx.n.map(x=>x*(1-w)),g.n,w));fw=nz3(v3(nx.d.map(x=>x*(1-w)),g.d,w));}
+ fw=nz3(v3(fw,up,-dot(fw,up)));return {p,up,fw,f:g.f};}
+function ant(h){let n=h.dim,R=h.R,view=[R[6],R[7],R[8]],t=h.tt;
+ if(n===0)return {svg:antFlat(-54,-24,1,1.25,0),z:0};
+ if(n<=2){let S=70,p=antPos(h,t),q=antPos(h,t+.01),dx=q[0]-p[0],bob=Math.abs(Math.sin(t*14))*1.5;h._dir=Math.abs(dx)>1e-5?Math.sign(dx):(h._dir||1);
+  return {svg:antFlat(p[0]*S,p[1]*S-(n===1?24:0)-bob,h._dir,n===1?1.25:1.1,t*14),z:0};}
+ let sp=t*.75,r=routeAt(sp),w=0,op=1;if(n>=4){let f=((t*.07)%1+1)%1;w=(.85-1.7*f)*h.t;op=Math.min(1,f*10,(1-f)*10);}
+ h.face=n===3?r.f:null;
+ let S=n>=4?58:70,cp=Math.cos(h.phi),sn=Math.sin(h.phi),pr=v=>{let X=cp*v[0]-sn*w,W=sn*v[0]+cp*w,f=3/(3-W),q=a3(R,[X*f,v[1]*f,v[2]*f]);return [q[0]*S,q[1]*S];};
+ let tr='';for(let k=1;k<=34;k++){let q=routeAt(sp-k*.07).p,a=pr(q);tr+=`<circle cx="${N(a[0])}" cy="${N(a[1])}" r="2" fill="#b8732f" opacity="${N(.75*(1-k/35)*op)}"/>`;}
+ h.trail=tr;
+ return antDraw(h,r.p,r.fw,r.up,w,t*16,op);}
+const INK='#26314a',FUT='#2b7f99',PAPER='#ece4d3';
+function hyper(h){let n=h.dim,vs=[],E=[],cp=Math.cos(h.phi),sp=Math.sin(h.phi);
+ for(let i=0;i<(1<<n);i++){let v=[0,0,0,0];for(let a=0;a<n;a++)v[a]=(i>>a&1?1:-1)*(a===n-1?h.t:1);vs.push(v);}
+ for(let i=0;i<vs.length;i++)for(let a=0;a<n;a++){let j=i^(1<<a);if(j>i)E.push([i,j,a]);}
+ let pj=vs.map(([x,y,z,w])=>{let X=cp*x-sp*w,W=sp*x+cp*w,f=3/(3-W);return {p:a3(h.R,[X*f,y*f,z*f]),w:W};}),S=n>=4?58:70,o=`<circle r="196" fill="${PAPER}"/>`;
+ let zs=pj.map(q=>q.p[2]),zm=Math.max(1e-6,...zs.map(Math.abs)),dz=z=>n>=3?(z/zm+1)/2:1;
+ if(n===3&&h.face){for(let a=0;a<3;a++)for(let sg of [-1,1]){let b=(a+1)%3,c=(a+2)%3,cs=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u1,u2])=>{let v=[0,0,0];v[a]=sg;v[b]=u1;v[c]=u2;return pj.findIndex((q,k)=>vs[k][0]===v[0]&&vs[k][1]===v[1]&&vs[k][2]===v[2]);});
+  let on=h.face[0]===a&&h.face[1]===sg;o+=`<path d="M${cs.map(k=>P([pj[k].p[0]*S,pj[k].p[1]*S])).join('L')}Z" fill="${on?'#e3a457':INK}" fill-opacity="${on?.38:.04}"/>`;}}
+ if(h.trail)o+=h.trail;
+ let fr='',az=h.az??-1e9;
+ for(let [i,j,a] of E){let A=pj[i],B=pj[j],w=(A.w+B.w)/2,c=n<4?INK:a===3?'#8f8a80':w>0?INK:FUT,zz=(A.p[2]+B.p[2])/2,t=dz(zz);
+  let ln=`<line x1="${N(A.p[0]*S)}" y1="${N(A.p[1]*S)}" x2="${N(B.p[0]*S)}" y2="${N(B.p[1]*S)}" stroke="${c}" stroke-width="${N(a===3?1:1.1+1.9*t)}" stroke-opacity="${N(a===3?.55:.3+.65*t)}" stroke-linecap="round"/>`;if(zz>az)fr+=ln;else o+=ln;}
+ for(let q of pj){let t=dz(q.p[2]),c=`<circle cx="${N(q.p[0]*S)}" cy="${N(q.p[1]*S)}" r="${n?N(2.2+1.6*t):6}" fill="${n>=4&&q.w<0?FUT:INK}" fill-opacity="${N(.4+.6*t)}"/>`;if(q.p[2]>az)fr+=c;else o+=c;}
+ return h.az==null?o+fr:[o,fr];}
+
+/* ---------- drag & loop ---------- */
+let dragFn=null,dragging=false,last=null,anim=null;
+const toSvg=e=>{let p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;let q=p.matrixTransform(svg.getScreenCTM().inverse());return [q.x,q.y];};
+svg.addEventListener('pointerdown',e=>{if(!dragFn)return;dragging=true;try{svg.setPointerCapture(e.pointerId);}catch(_){}last=toSvg(e);dragFn(last,[0,0]);e.preventDefault();});
+svg.addEventListener('pointermove',e=>{if(!dragging||!dragFn)return;let p=toSvg(e),d=[p[0]-last[0],p[1]-last[1]];last=p;dragFn(p,d);});
+const up=()=>{dragging=false;};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+const loop=()=>{if(anim)anim();requestAnimationFrame(loop);};requestAnimationFrame(loop);
+const flash=()=>{box.classList.add('ok');setTimeout(()=>box.classList.remove('ok'),1100);};
+
+/* ---------- chapters ---------- */
+let c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12,c13,c14,c15,c16,cX;
+/* d1 is drawn in 3D below */
+function d2(){L.innerHTML=kaleido3(c2.th,{clean:c2.clean,psi:c2.psi,phi:c2.phi});}
+function d3(){if(c3.mode==='lab'){d6();return;}if(c3.mode==='all'){L.innerHTML=drawType(c3.t,c3.R);return;}let n=[2,3,4,6][c3.k];L.innerHTML=kaleido(PI/n,{clean:true})+(c3.ov?planOv(PI/n,c3.ov):'');}
+function d4(){L.innerHTML=kaleido(PI/{A2:3,B2:4,G2:6}[c4.sel],{clean:true});}
+function d5(){let n=c5.n,th=PI/n,a0=-PI/2-th/2,R=182,o='';
+ for(let k=0;k<n;k++){let e=sc(u(a0+k*th),R);o+=`<line x1="${N(-e[0])}" y1="${N(-e[1])}" x2="${N(e[0])}" y2="${N(e[1])}" stroke="#cfe8f2" stroke-opacity=".32" stroke-width="2" stroke-dasharray="7 6"/>`;}
+ const wedge=g=>{let ps=[[0,0]];for(let i=0;i<=8;i++)ps.push(ap(g,sc(u(a0+th*i/8),R)));return 'M'+ps.map(P).join('L')+'Z';};
+ let pc=sc(u(a0+th/2),114),s=n===6?.62:n===4?.82:.98,ck=key(c5.g);
+ for(let [k,g] of c5.found){let cur=k===ck;o+=`<path d="${wedge(g)}" class="${cur?'wc':'wf'}"/><g opacity="${cur?1:.7}">${motif(g,pc,s)}</g>`;}
+ o+=mirror(a0,5,184,'B')+mirror(a0+th,5,184,'R');
+ let ea=ap(c5.g,u(a0)),eb=ap(c5.g,u(a0+th)),near=(v,a)=>Math.abs(v[0]-Math.cos(a))<1e-6&&Math.abs(v[1]-Math.sin(a))<1e-6;
+ [[ea,'#9fd6ea','青',near(ea,a0)],[eb,'#ec97ad','赤',near(eb,a0+th)]].forEach(([v,c,nm,real])=>{let e=sc(v,176),t=sc(v,150),nv=[-v[1],v[0]];
+  o+=`<line x2="${N(e[0])}" y2="${N(e[1])}" stroke="${c}" stroke-width="4" stroke-linecap="round" filter="url(#gl)" ${real?'':'stroke-dasharray="8 5"'}/><text x="${N(t[0]+nv[0]*16)}" y="${N(t[1]+nv[1]*16+4)}" class="ovt" style="fill:${c};font-size:17px">${real?nm+'い鏡':'映った'+nm+'い鏡'}</text>`;});
+ L.innerHTML=o+'<circle r="5" fill="#ece3cf"/>';$('cnt').innerHTML=`光った部屋 <b>${c5.found.size} / ${2*n}</b>`;}
+
+function d6(){let n=c6.n,th=PI/n,a0=-PI/2-th/2,o='',G=group(n);
+ for(let k=0;k<n;k++){let e=sc(u(a0+k*th),182);o+=`<line x1="${N(-e[0])}" y1="${N(-e[1])}" x2="${N(e[0])}" y2="${N(e[1])}" class="gl2"/>`;}
+ o+=mirror(a0,5,184,'B')+mirror(a0+th,5,184,'R');
+ let pts=[];for(let g of G){let q=ap(g,c6.p);if(!pts.some(r=>Math.hypot(r[0]-q[0],r[1]-q[1])<2))pts.push(q);}
+ if(pts.length>2){let h=hull(pts);o+=`<path d="M${h.map(P).join('L')}Z" class="hull"/>`;}
+ for(let q of pts)o+=`<circle cx="${N(q[0])}" cy="${N(q[1])}" r="5" class="pt"/>`;
+ o+=`<circle cx="${N(c6.p[0])}" cy="${N(c6.p[1])}" r="14" class="handle"/>`+(c6.moved<9?`<circle cx="${N(c6.p[0])}" cy="${N(c6.p[1])}" r="26" class="hint"/>`:'');
+ L.innerHTML=o;c6.count=pts.length;
+ let lab=['·','·'];for(let g of G){let q=ap([g[0],g[2],g[1],g[3]],c6.p),r=Math.atan2(q[1],q[0])-a0;r=((r%(2*PI))+2*PI)%(2*PI);if(r<=th+1e-6||Math.hypot(...q)<1){let dA=Math.abs(Math.cos(a0)*q[1]-Math.sin(a0)*q[0]),dB=Math.abs(Math.cos(a0+th)*q[1]-Math.sin(a0+th)*q[0]);lab=[Math.round(dA/16),Math.round(dB/16)];break;}}
+ if($('dk6'))$('dk6').innerHTML=plan(TYPE_OF[n],{lab,cols:MC,h:50});
+ $('s6').innerHTML=`点の数 <b>${pts.length}</b>${pts.length<2*n?'　── 鏡の上で、分身が重なった':''}`;}
+function d7(){L.innerHTML=planes(c7.P.N,c7.R,140)+draw3(c7.P.V,c7.P.E,c7.R,140,{edges:c7.show>=2});}
+const HEX='M'+[0,1,2,3,4,5].map(k=>P(sc(u(-PI/2+k*PI/3),96*Math.sqrt(8/3)))).join('L')+'Z';
+const DEC='M'+hull(COX.map(p=>sc(p,S4))).map(P).join('L')+'Z';
+const LIGHT=(()=>{let o='<circle cx="-168" cy="186" r="7" fill="#f3dcaa" filter="url(#gl2)"/>';for(let k=0;k<8;k++){let a=k*PI/4;o+=`<line x1="${N(-168+Math.cos(a)*10)}" y1="${N(186+Math.sin(a)*10)}" x2="${N(-168+Math.cos(a)*14)}" y2="${N(186+Math.sin(a)*14)}" stroke="#f3dcaa" stroke-width="1.6" stroke-linecap="round"/>`;}
+ for(let x of [-184,-168,-152])o+=`<line x1="${x}" y1="164" x2="${x}" y2="136" stroke="#f3dcaa" stroke-width="2"/><path d="M${x} 128L${x-5} 138L${x+5} 138Z" fill="#f3dcaa"/>`;return o;})();
+function setWide(on){if(box.classList.contains('wide')===on)return;box.classList.toggle('wide',on);svg.setAttribute('viewBox',on?'-200 -125 400 250':'-200 -200 400 400');requestAnimationFrame(fitStage);}
+function d8(){svg.classList.toggle('noframe',c8.mode==='scene'||c8.mode===3);setWide(c8.mode==='scene'||c8.mode===3);if(c8.mode==='scene'||c8.mode===3){L.innerHTML=sceneDraw({target:c8.mode===3,on:c8.found});return;}if(c8.mode===3){L.innerHTML=LIGHT+`<path d="${HEX}" class="target"/>`+draw3(CUBE.V,CUBE.E,c8.R,96,{shadow:true,on:c8.found});}else{L.innerHTML=LIGHT+`<path d="${DEC}" class="target"/>`+(c8.found4?'<circle r="182" class="ring"/>':'')+draw4(proj4(c8.t),S4,c8.found4);}}
+function d9(){L.innerHTML=sigil(c9.layer);}
+function d10(){if(c10.busy){c10.trail=null;c10.face=null;L.innerHTML=hyper(c10);return;}let a=ant(c10);if(c10.dim>=3){let [b,f]=hyper({...c10,az:a.z});L.innerHTML=b+a.svg+f;}else L.innerHTML=hyper(c10)+a.svg;}
+function d10wob(){if(c10.dim===3&&!c10.busy&&!c10.dragged)c10.R=m3(TILT(1),ry(.38*Math.sin(c10.tt*.32)));}
+
+
+const CHN=['はじまり','鏡と万華鏡','映し方と分身','設計図','立体と影','4次元へ','紋章が現れる'];
+const TYPEINFO={A2:'鏡2枚・60°<br>六角の模様',B2:'鏡2枚・45°<br>八角の模様',G2:'鏡2枚・30°<br>十二角の模様',A3:'鏡3枚<br>角24個の立体',B3:'鏡3枚<br>角48個の立体',C3:'鏡3枚<br>万華鏡としてはB₃と同じ形',A4:'鏡4枚・4次元<br>影を写して表示',D4:'鏡4枚・4次元<br>影を写して表示'};
+let D4G=null;
+function d4graph(){if(D4G)return D4G;let lam=[7,4.2,2.3,1.1],RT=[];for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)for(let a of [1,-1])for(let b of [1,-1]){let v=[0,0,0,0];v[i]=a;v[j]=b;RT.push(v);}
+ const ref=(a,v)=>{let d=dot(a,v);return v.map((x,i)=>x-d*a[i]);},kk=v=>v.map(x=>x.toFixed(3)).join();
+ let V=[lam],ix=new Map([[kk(lam),0]]),q=[lam];while(q.length){let v=q.pop();for(let a of RT){let w=ref(a,v),k=kk(w);if(!ix.has(k)){ix.set(k,V.length);V.push(w);q.push(w);}}}
+ const S=[[1,-1,0,0],[0,1,-1,0],[0,0,1,-1],[0,0,1,1]],sv=S.map(a=>dot(lam,a)),E=[];
+ V.forEach((v,i)=>{for(let a of RT){let d=dot(v,a);if(d>0&&sv.some(x=>Math.abs(x-d)<1e-6)){let j=ix.get(kk(ref(a,v)));if(j!==undefined)E.push([i,j]);}}});
+ const cox=v=>{for(let a of S)v=ref(a,v);return v;};let y=[.31,-.52,.77,.18],U=[0,0,0,0];for(let k=0;k<6;k++){let c=Math.cos(2*PI*k/6);U=U.map((t,i)=>t+c*y[i]);y=cox(y);}
+ let [Uu,Vv]=pl8(U,cox(U)),P2d=V.map(v=>[dot(v,Uu),dot(v,Vv)]),mx=Math.max(...P2d.map(p=>Math.hypot(...p)));
+ D4G={P:P2d.map(p=>sc(p,170/mx)),E,n:V.length};return D4G;}
+function drawType(t,R){let n={A2:3,B2:4,G2:6}[t];if(n)return kaleido(PI/n,{clean:true});
+ if(t[1]==='3'){let P=poly3(t==='C3'?'B3':t);return planes(P.N,R,140)+draw3(P.V,P.E,R,140);}
+ let o='',P,E;if(t==='A4'){P=COX.map(p=>sc(p,170/COXR));E=A4.E;}else{let g=d4graph();P=g.P;E=g.E;}
+ for(let [a,b] of E)o+=`<line x1="${N(P[a][0])}" y1="${N(P[a][1])}" x2="${N(P[b][0])}" y2="${N(P[b][1])}" class="e4 on"/>`;for(let p of P)o+=`<circle cx="${N(p[0])}" cy="${N(p[1])}" r="2.2" class="pt"/>`;return o;}
+function chapEnd(){let g=CH[chap].g;return `<div class="brk"><p class="bk">第${g}章「${CHN[g]}」おわり</p><p>ここまでの記録は、自動で保存されています。ひと休みしても、次は第${g+1}章から始められます。</p><div class="endb"><button class="c go" data-next>第${g+1}章「${CHN[g+1]}」へ進む</button><button class="c" data-toc>ここでひと休み（目次へ）</button></div></div>`;}
+
+/* 3D view of the floor of a kaleidoscope: yaw psi, tilt phi (0 = straight down) */
+const fM=(psi,phi)=>{let c=Math.cos(psi),s=Math.sin(psi),cp=Math.cos(phi);return [c,-s,s*cp,c*cp];};
+const pj3=(p,psi,phi)=>{let c=Math.cos(psi),s=Math.sin(psi),x=c*p[0]-s*p[1],y=s*p[0]+c*p[1];return [x,y*Math.cos(phi)-p[2]*Math.sin(phi),y*Math.sin(phi)+p[2]*Math.cos(phi)];};
+function plate(a,r0,r1,H,k,psi,phi,label){let c=MCOL[k],q=[[r0,0],[r1,0],[r1,H],[r0,H]].map(([r,z])=>pj3([Math.cos(a)*r,Math.sin(a)*r,z],psi,phi)),d=q.reduce((t,p)=>t+p[2],0)/4,o='';
+ o+=`<path d="M${q.map(P).join('L')}Z" fill="${c}" fill-opacity=".26" stroke="${c}" stroke-width="1.6"/>`;
+ for(let t of [.25,.55,.8]){let A=pj3([Math.cos(a)*(r0+(r1-r0)*t),Math.sin(a)*(r0+(r1-r0)*t),H*.1],psi,phi),B=pj3([Math.cos(a)*(r0+(r1-r0)*(t+.12)),Math.sin(a)*(r0+(r1-r0)*(t+.12)),H*.9],psi,phi);o+=`<line x1="${N(A[0])}" y1="${N(A[1])}" x2="${N(B[0])}" y2="${N(B[1])}" stroke="#fff" stroke-opacity=".38" stroke-width="2"/>`;}
+ o+=`<line x1="${N(q[3][0])}" y1="${N(q[3][1])}" x2="${N(q[2][0])}" y2="${N(q[2][1])}" stroke="#fff" stroke-opacity=".9" stroke-width="2.4" stroke-linecap="round"/>`;
+ if(label){let m=pj3([Math.cos(a)*(r0+r1)*.62,Math.sin(a)*(r0+r1)*.62,H+16],psi,phi);o+=`<text x="${N(m[0])}" y="${N(m[1])}" class="ovt" style="fill:${c};font-size:17px">${label}</text>`;}
+ return {d,o};}
+function floorDisc(psi,phi,r,ring){let M=fM(psi,phi),ps=[];for(let i=0;i<48;i++)ps.push(ap(M,sc(u(i*PI/24),r)));return `<path d="M${ps.map(P).join('L')}Z" fill="#161b28" stroke="${ring?'#d9b36f':'#3a3528'}" stroke-width="${ring?2:1.2}" ${ring?'filter="url(#gl)"':''}/>`;}
+function kaleido3(th,o){let psi=o.psi,phi=o.phi,M=fM(psi,phi),a0=-PI/2-th/2,R=170,J=Math.ceil(PI/th)+1,pc=sc(u(a0+th/2),104),s=clamp(th/(60*D),.55,1.15),out=floorDisc(psi,phi,182,o.clean);
+ for(let j=-J;j<=J;j++){if(j===0||j===1)continue;if(Math.abs(j*th-th/2)>PI+.01)continue;let e=ap(M,sc(u(a0+j*th),R));out+=`<line x2="${N(e[0])}" y2="${N(e[1])}" stroke="#cfe8f2" stroke-opacity=".22" stroke-dasharray="6 6"/>`;}
+ for(let j=-J;j<J;j++){let rel=(j+.5)*th;if(rel>PI+1e-6||rel<=-PI-1e-6)continue;let Mj=j%2===0?rot(j*th):mul(rot((j+1)*th),refl(a0));out+=`<g opacity="${N(1-Math.min(.5,Math.abs(rel)/PI*.5))}">${motif(mul(M,Mj),pc,s)}</g>`;}
+ let pl=[plate(a0,4,R,78,'B',psi,phi,'青い鏡'),plate(a0+th,4,R,78,'R',psi,phi,'赤い鏡')].sort((x,y)=>x.d-y.d);
+ return `<g transform="translate(0,34)">${out}${pl.map(x=>x.o).join('')}<circle r="4" fill="#ece3cf"/></g>`;}
+/* one upright mirror on a floor, viewed from above at an angle */
+const V1={psi:-.55,phi:.95};
+function d1(){let M=fM(V1.psi,V1.phi),p=c1.p,q=[-p[0],p[1]],o=floorDisc(V1.psi,V1.phi,182,false);
+ let A=ap(M,p),B=ap(M,q);o+=`<line x1="${N(A[0])}" y1="${N(A[1])}" x2="${N(B[0])}" y2="${N(B[1])}" class="dash"/>`;
+ let back=motif(M,p,1.6),front=`<g opacity=".85">${motif(mul(M,[-1,0,0,1]),p,1.6)}</g>`,pl=plate(PI/2,-170,170,90,'S',V1.psi,V1.phi,'鏡');
+ let mImg=pj3([q[0],q[1],0],V1.psi,V1.phi)[2],mP=pj3([p[0],p[1],0],V1.psi,V1.phi)[2];
+ let items=[[mP,back],[mImg,front],[pl.d,pl.o]].sort((x,y)=>x[0]-y[0]).map(x=>x[1]).join('');
+ o+=items+(c1.moved<9?`<circle cx="${N(A[0])}" cy="${N(A[1])}" r="34" class="hint"/>`:'');
+ L.innerHTML=`<g transform="translate(0,26)">${o}</g>`;}
+function floorPick(pt){let c=Math.cos(V1.psi),s=Math.sin(V1.psi),cp=Math.cos(V1.phi),x=pt[0],y=pt[1]-26;return [c*x+s*y/cp,-s*x+c*y/cp];}
+/* mirror planes inside a 3-mirror solid */
+function planes(Ns,R,s){let o='';Ns.forEach((n,i)=>{let l=Math.hypot(...n),nn=n.map(x=>x/l),t=Math.abs(nn[0])<.9?[1,0,0]:[0,1,0],e1=[nn[1]*t[2]-nn[2]*t[1],nn[2]*t[0]-nn[0]*t[2],nn[0]*t[1]-nn[1]*t[0]],l1=Math.hypot(...e1);e1=e1.map(x=>x/l1);let e2=[nn[1]*e1[2]-nn[2]*e1[1],nn[2]*e1[0]-nn[0]*e1[2],nn[0]*e1[1]-nn[1]*e1[0]];
+ let ps=[];for(let k=0;k<32;k++){let a=k*PI/16,v=e1.map((x,j)=>(x*Math.cos(a)+e2[j]*Math.sin(a))*1.04),w=a3(R,v);ps.push([w[0]*s,w[1]*s]);}
+ o+=`<path d="M${ps.map(P).join('L')}Z" fill="${MC[i]}" fill-opacity=".09" stroke="${MC[i]}" stroke-opacity=".75" stroke-width="1.4"/>`;});return o;}
+/* plan drawn onto the kaleidoscope: 1 blue circle, 2 red circle, 3 angle and line(s) */
+function planOv(th,ov){let a0=-PI/2-th/2,R=148,o='',c0=sc(u(a0),R),c1=sc(u(a0+th),R),bi=u(a0+th/2),k={2:0,3:1,4:2,6:3}[Math.round(PI/th)];
+ if(ov>=3){for(let i=0;i<k;i++){let off=(i-(k-1)/2)*8;o+=`<line x1="${N(c0[0]+bi[0]*off)}" y1="${N(c0[1]+bi[1]*off)}" x2="${N(c1[0]+bi[0]*off)}" y2="${N(c1[1]+bi[1]*off)}" stroke="#f3dcaa" stroke-width="3.4" stroke-linecap="round" filter="url(#gl)"/>`;}
+  let am=sc(bi,52);o+=`<path d="M${P(sc(u(a0),52))}A52 52 0 0 1 ${P(sc(u(a0+th),52))}" fill="none" stroke="#f3dcaa" stroke-width="2.4"/><line x1="${N(am[0])}" y1="${N(am[1])}" x2="0" y2="48" stroke="#f3dcaa" stroke-width="1.2" stroke-dasharray="3 3"/>`+
+   `<rect x="-78" y="48" width="156" height="58" rx="12" fill="#0d1017" fill-opacity=".9" stroke="#8a7347"/><text y="72" class="ovt">鏡の角度 ${Math.round(th/D)}°</text><text y="96" class="ovt" style="fill:#e9c98c">＝ ${k?'線'+k+'本':'線なし'}</text>`;}
+ [[c0,MC[0],'青い鏡',-1],[c1,MC[1],'赤い鏡',1]].forEach(([c,col,lb,sd],i)=>{if(ov>i){o+=`<circle cx="${N(c[0])}" cy="${N(c[1])}" r="17" fill="#0d1017" stroke="${col}" stroke-width="3.4" filter="url(#gl)"/><text x="${N(c[0]+sd*24)}" y="${N(c[1]-20)}" class="ovt" style="fill:${col};text-anchor:${sd<0?'end':'start'}">${lb}</text>`;}});
+ return o;}
+/* 3-mirror solids for chapter 7: orbit of one point, edges = nearest pairs */
+function poly3(t){let V=[];const add=v=>{if(!V.some(q=>Math.hypot(q[0]-v[0],q[1]-v[1],q[2]-v[2])<1e-6))V.push(v);};
+ if(t==='A3')A3V.forEach(add);
+ if(t==='B3')for(let p of perms([1,2,3]))for(let sg=0;sg<8;sg++)add(p.map((x,i)=>x*((sg>>i&1)?-1:1)));
+ if(t==='A2A1'){let b1=[1/Math.SQRT2,-1/Math.SQRT2,0],b2=[1/Math.sqrt(6),1/Math.sqrt(6),-2/Math.sqrt(6)];for(let p of perms([-1,0,1]))for(let h of [-Math.SQRT1_2,Math.SQRT1_2])add([dot(p,b1),h,dot(p,b2)]);}
+ if(t==='A1A1A1')CUBE.V.forEach(add);
+ let md=Infinity,E=[],dd=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+ for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++)md=Math.min(md,dd(V[i],V[j]));
+ for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++)if(dd(V[i],V[j])<md+1e-6)E.push([i,j]);
+ let NS={A3:[[1,-1,0,0],[0,1,-1,0],[0,0,1,-1]].map(r=>B3.map(b=>dot(r,b))),B3:[[1,-1,0],[0,1,-1],[0,0,1]],C3:[[1,-1,0],[0,1,-1],[0,0,1]],A1A1A1:[[1,0,0],[0,1,0],[0,0,1]],
+   A2A1:[[1,-1,0],[0,1,-1]].map(r=>{let b1=[1/Math.SQRT2,-1/Math.SQRT2,0],b2=[1/Math.sqrt(6),1/Math.sqrt(6),-2/Math.sqrt(6)];return [dot(r,b1),0,dot(r,b2)];}).concat([[0,1,0]])}[t];
+ let nz=v=>{let l=Math.hypot(...v);return v.map(x=>x/l);},cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ let ey=nz(NS[1]),b0=NS[0],ex=nz(b0.map((x,i)=>x-dot(b0,ey)*ey[i])),ez=cr(ex,ey),Q=v=>[dot(ex,v),dot(ey,v),dot(ez,v)];
+ let mx=Math.max(...V.map(v=>Math.hypot(...v)));return {V:V.map(v=>Q(v).map(x=>x/mx)),E,N:NS.map(Q)};}
+/* chapter 9: a cube, a wall behind it, light from the front */
+const CAM=m3(rx(-.3),ry(.78));let SFIT=null;
+const Z0=3.3,WZ=-2.9,WX=2.1,WY=2.0;
+function sceneFit(){if(SFIT)return SFIT;let pts=[];for(let x of [-WX,WX])for(let y of [-WY,WY])pts.push([x,y,WZ]);for(let x of [-1.7,1.7])for(let y of [-1.7,1.7])for(let z of [-1.7,1.7])pts.push([x,y,z+Z0]);for(let dx of [-.75,.75])for(let dy of [-.75,1.1])pts.push([1.6+dx,-2.6+dy,4.1+Z0]);
+ let q=pts.map(p=>a3(CAM,p)),xs=q.map(p=>p[0]),ys=q.map(p=>p[1]),k=Math.min(384/(Math.max(...xs)-Math.min(...xs)),232/(Math.max(...ys)-Math.min(...ys)));
+ SFIT={k,cx:(Math.max(...xs)+Math.min(...xs))/2,cy:(Math.max(...ys)+Math.min(...ys))/2};return SFIT;}
+function sceneDraw(o2){o2=o2||{};let F=sceneFit(),W=WZ,cam=p=>{let q=a3(CAM,p);return [(q[0]-F.cx)*F.k,(q[1]-F.cy)*F.k];},o='';
+ let wc=[[-WX,-WY,W],[WX,-WY,W],[WX,WY,W],[-WX,WY,W]].map(cam);
+ o+=`<path d="M${wc.map(P).join('L')}Z" fill="#ebe3d2" stroke="#b9ad92" stroke-width="1.4"/><text x="${N(wc[0][0]+14)}" y="${N(wc[0][1]+26)}" class="ovt" style="fill:#6b604c;stroke:#ebe3d2;font-size:15px">壁</text>`;
+ let V=CUBE.V.map(v=>{let q=a3(c8.R,v).map(x=>x*.95);q[2]+=Z0;return q;}),sh=V.map(v=>[v[0],v[1],W]),h=hull(sh.map(p=>[p[0],p[1]]));
+ if(o2.target){let hx=[0,1,2,3,4,5].map(k=>cam([Math.cos(-PI/2+k*PI/3)*1.55,Math.sin(-PI/2+k*PI/3)*1.55,W]));o+=`<path d="M${hx.map(P).join('L')}Z" fill="none" stroke="#8a6a2e" stroke-width="1.8" stroke-dasharray="5 5"/>`;}
+ o+=`<path d="M${h.map(p=>P(cam([p[0],p[1],W]))).join('L')}Z" fill="#262d3d" fill-opacity="${o2.on?.82:.62}" stroke="${o2.on?'#c9963f':'#262d3d'}" stroke-width="${o2.on?3:1.2}"/>`;
+ for(let [a,b] of CUBE.E){let A=cam(sh[a]),B=cam(sh[b]);o+=`<line x1="${N(A[0])}" y1="${N(A[1])}" x2="${N(B[0])}" y2="${N(B[1])}" stroke="#8892a8" stroke-opacity=".7" stroke-width="1"/>`;}
+ V.forEach((v,i)=>{let A=cam(v),B=cam(sh[i]),Fr=cam([v[0],v[1],3.2+Z0]);o+=`<line x1="${N(Fr[0])}" y1="${N(Fr[1])}" x2="${N(A[0])}" y2="${N(A[1])}" stroke="#f3dcaa" stroke-opacity=".2" stroke-dasharray="2 5"/><line x1="${N(A[0])}" y1="${N(A[1])}" x2="${N(B[0])}" y2="${N(B[1])}" stroke="#f3dcaa" stroke-opacity=".6" stroke-dasharray="3 4"/><circle cx="${N(B[0])}" cy="${N(B[1])}" r="2.6" fill="#1a2030"/>`;});
+ let zs=V.map(v=>a3(CAM,v)[2]),zm=Math.max(...zs.map(Math.abs));
+ for(let [a,b] of CUBE.E.slice().sort((x,y)=>(zs[x[0]]+zs[x[1]])-(zs[y[0]]+zs[y[1]]))){let A=cam(V[a]),B=cam(V[b]),t=((zs[a]+zs[b])/2/zm+1)/2;o+=`<line x1="${N(A[0])}" y1="${N(A[1])}" x2="${N(B[0])}" y2="${N(B[1])}" stroke="#9fd6ea" stroke-width="${N(1.6+1.6*t)}" stroke-opacity="${(.45+.5*t).toFixed(2)}" stroke-linecap="round"/>`;}
+ V.forEach(v=>{let A=cam(v);o+=`<circle cx="${N(A[0])}" cy="${N(A[1])}" r="3.6" class="pt"/>`;});
+ let sun=cam([1.6,-2.6,4.1+Z0]),ray='';for(let k=0;k<8;k++){let a=k*PI/4;ray+=`<line x1="${N(sun[0]+Math.cos(a)*15)}" y1="${N(sun[1]+Math.sin(a)*15)}" x2="${N(sun[0]+Math.cos(a)*23)}" y2="${N(sun[1]+Math.sin(a)*23)}" stroke="#f3dcaa" stroke-width="2" stroke-linecap="round"/>`;}
+ o+=`<circle cx="${N(sun[0])}" cy="${N(sun[1])}" r="11" fill="#f3dcaa" filter="url(#gl2)"/>${ray}<text x="${N(sun[0])}" y="${N(sun[1]+40)}" class="ovt" style="font-size:13px">光源</text>`;
+ for(let x of [-1.1,0,1.1]){let A=cam([x+.6,-2.5,3.6+Z0]),B=cam([x+.3,-2.3,2.4+Z0]),dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l;o+=`<line x1="${N(A[0])}" y1="${N(A[1])}" x2="${N(B[0])}" y2="${N(B[1])}" stroke="#f3dcaa" stroke-width="2"/><path d="M${N(B[0]+ux*8)} ${N(B[1]+uy*8)}L${N(B[0]-uy*6)} ${N(B[1]+ux*6)}L${N(B[0]+uy*6)} ${N(B[1]-ux*6)}Z" fill="#f3dcaa"/>`;}
+ return o;}
+/* ---------- reading columns (mostly reading, with small figures) ---------- */
+const COLS=[
+ {k:'sym',t:'対称性ってなに？',lead:'研究室でずっと出てきた「対称」。じつはこれ、数学と科学のいちばん強力な道具のひとつなんです。',rel:['kaleido','weyl','hist'],secs:[
+  ['「変わらない」を見つける遊び',['対称性とは、何かをしても、見た目や性質が変わらないことです。下のボタンで、2つを同じだけ回してみてください。',{f:'snow'},'雪の結晶は60°回しても同じ形。でも葉っぱは、回すとすぐに別の向きになってしまいます。','数学は、ある形について「どんな動きなら変わらないか」を全部集めて調べます。その集まりが「群」。研究室の「映し方の一覧（ワイル群）」は、万華鏡の群でした。']],
+  ['ちょっと描けば、全部描ける',['対称性を使うと、ほんの少し描くだけで、全体ができあがります。',{f:'wedge'},'万華鏡は、光っている一区画を描くだけで、残りは鏡が勝手に描いてくれます。図鑑の紋章も同じで、小さな区画の情報が、回転と鏡映でいっぱいに広がっています。タイルの職人さんや、着物の柄をデザインする人も、このしくみを使っています。']],
+  ['物理の法則が、対称性から出てくる',['驚くことに、物理のいちばん大切な法則のいくつかは、対称性から導けます。','実験は、昨日やっても今日やっても同じ結果になります。これは「時間をずらしても変わらない」という対称性です。1918年、数学者エミー・ネーターは、この対称性があるだけで、エネルギーが増えも減りもしない（保存される）ことを証明してしまいました。',{f:'noether'},'「変わらない」がひとつ見つかるたびに、「なくならないもの」がひとつ見つかる。対称性は、自然の法則を探す宝の地図にもなっているのです。']],
+  ['空席から、新しい粒子を予言する',['対称性の形はかぎられているので、パズルのように「ここに何かあるはず」と予言することもできます。','1960年代、物理学者ゲルマンらは、素粒子をA₂の対称性にしたがって、三角形に並べてみました。10個並ぶはずの三角形に、1つだけ空席がありました。空席の「？」をタップしてみてください。',{f:'omega'},'空席に入る粒子の重さや性質まで予言され、1964年、本当にその粒子（オメガ・マイナス）が見つかりました。紋章の設計図の仲間が、まだ誰も見たことのない粒子を言い当てたのです。']],
+  ['まとめ',['対称性は、「変わらないもの」を手がかりに、世界を少ない情報で見通すための道具です。図鑑の紋章は、その道具を、目で見て楽しめる形にしたものです。']]]},
+ {k:'plan',t:'設計図の正体',lead:'研究室で「設計図」と呼んできた丸と線の図。じつは、数学の世界ではちゃんと名前のある、とても有名な図なんです。',rel:['design','T1','T4','T2'],secs:[
+  ['名前は「ディンキン図形」',['設計図の正式な名前は、ディンキン図形（Dynkin diagram）。1940年代に、旧ソ連の数学者ディンキンが、それまで込み入った表で書かれていた分類を、この丸と線だけの図にまとめました。','たった数個の丸で、何次元もの万華鏡をまるごと書きとめられる。いまでは、教科書から最先端の論文まで、あちこちで使われています。']],
+  ['数学の地図の、どこにある？',['ディンキン図形は、「リー理論」と呼ばれる分野の道具です。',{f:'map'},'リー理論は、回転のようになめらかに動かせる対称性を研究する分野です。その中で、ルート系（研究室の矢印の星）や鏡映群（万華鏡の映し方の一覧）を分類するのが、ディンキン図形の本来の仕事。さらに、対称性が実際にどう働くかを調べる「表現論」でも、基本の道具として大活躍しています。']],
+  ['記号を、正式な名前で読んでみる',[{f:'plannote'},'丸は「単純鏡映」。矢印で見れば「単純ルート」と呼ばれ、テーマ4の「となりあう2本の矢印」のことです。丸の上の数字は「ディンキン・ラベル」で、図鑑の紋章の「ラベル」は、まさにこれです。']],
+  ['そっくりな親戚「コクセター図形」',['ディンキン図形には、コクセター図形という親戚がいます。こちらは鏡の角度だけを書く図で、矢印の長さは気にしません。',{f:'dyncox'},'そのかわり、45°は線に「4」、30°は「6」と、数字を添えて書きます。数字なら何でも書けるので、36°（「5」）のような角度も使えて、正十二面体の対称性まで書きとめられます。','テーマ2の「丸を塗る・空ける」は、このコクセター図形で、立体の作り方を書くときの書き方です。']]]},
+ {k:'hist',t:'何のために生まれた理論？',lead:'設計図のもとになった理論は、はじめ、まったく別の目的で生まれました。数学の歴史を、ちょっとだけ旅してみましょう。',rel:['T5','sym'],secs:[
+  ['ざっくり年表',[{f:'timeline'}]],
+  ['方程式を「対称性」で解こうとした',['リー理論は、もともと微分方程式を、対称性で解くために生まれました。微分方程式とは、落ちるリンゴや揺れる振り子のような「変化のしかた」を書いた方程式です。','お手本は、1830年ごろの天才ガロアでした。ガロアは、方程式の解を入れ替えても関係が崩れない「入れ替えの対称性」に目をつけ、5次方程式には解の公式が作れない理由を、見事に説明しました。','1870年代、ノルウェーの数学者ソフス・リーは、この発想を、回転のようになめらかに動かせる対称性へ広げ、微分方程式に使おうとしたのです。']],
+  ['対称性の「周期表」ができた',['やがて、対称性そのものを部品に分ける研究が進みました。1880〜90年代、キリングとカルタンは、なめらかな対称性をこれ以上分解できない部品（単純リー環）にばらすと、次の表に並ぶものしか出てこないことを突き止めました。',{f:'ptable'},'化学の周期表が元素を並べるように、これは「ありうる対称性の部品」をすべて並べた表です。どこまでも続く家族が4つと、ぽつんと浮かぶ例外が5つ。この不思議な形に、多くの数学者が魅了されてきました。']],
+  ['万華鏡からも、同じ表が出てきた',['面白いことに、同じ顔ぶれは、まったく別の方向からも見つかりました。','1930年代、数学者コクセターは、鏡を組んでできる万華鏡のうち、像の数がかぎられるものをすべて書き出しました。すると、研究室の四つの角度だけで組める万華鏡が、キリングとカルタンの表とほぼ同じ顔ぶれになったのです（BとCは、同じ万華鏡になります）。','代数の計算と、万華鏡の図形。別々の道が、同じ場所にたどり着きました。']],
+  ['思いがけない場所で大活躍',['純粋に数学として作られたこの理論は、のちに物理学の言葉になりました。1960年代のクォーク模型はA₂の対称性で素粒子を分類し、いまの素粒子の「標準模型」も、こうした対称性の組み合わせで書かれています。結晶の形の分類にも、同じ構造が顔を出します。','パート②で出会ったE₈は、8次元で球をいちばん密に詰める並べ方を与えます。これは2016年にマリナ・ヴィアゾフスカが証明し、その仕事は2022年のフィールズ賞につながりました。']],
+  ['まとめ',['紋章の「設計図」は、もともと「世界にどんな対称性がありうるか」を調べ尽くすための地図でした。図鑑を集めることは、その地図の上を歩くことでもあります。']]]},
+ {k:'read',t:'紋章を数学の言葉で読む',lead:'最後に、図鑑の紋章ひとつを、数学者の言葉で読んでみましょう。ちょっと専門家になった気分になれます。',rel:['design','weyl','orbit','shadow','sigil'],secs:[
+  ['ひとことで言うと',['図鑑の紋章は、数学の言葉でいうと「ワイル群の軌道を、コクセター平面に射影した図」に、飾りを重ねたものです。','呪文のように聞こえますが、研究室でたどってきた道を、正式な名前で言っただけ。ひとつずつ、ほどいてみます。']],
+  ['研究室の道と、正式な名前',[{f:'pipe'}]],
+  ['もう少しだけ専門的に',['地点から決まる「型」は、ルート系の型（A₂、B₃、D₄など）です。','ラベルはディンキン・ラベル。表現論では「最高ウェイト」と呼ばれるものの成分になっています。','紋章の回転対称の数も、型ごとに決まる「コクセター数」にもとづいています。']],
+  ['紋章を集めるということ',['一つの紋章の中には、研究室で見てきたことがすべて詰まっています。図鑑を集めることは、キリングとカルタンの「対称性の周期表」のあちこちを、自分の足で訪ねて歩くことでもあるのです。']]]}
+];
+/* figures used in the columns */
+const FIG={
+ snow:()=>{let arm='';for(let k=0;k<6;k++){let a=k*60;arm+=`<g transform="rotate(${a})"><line x1="0" y1="0" x2="0" y2="-46"/><line x1="0" y1="-22" x2="-11" y2="-32"/><line x1="0" y1="-22" x2="11" y2="-32"/><line x1="0" y1="-36" x2="-7" y2="-43"/><line x1="0" y1="-36" x2="7" y2="-43"/></g>`;}
+  return `<div class="fbox"><div class="pair"><figure><svg class="fig fr" viewBox="-60 -60 120 120"><g class="spin" stroke="#cfe8f2" stroke-width="3" stroke-linecap="round">${arm}</g></svg><figcaption>雪の結晶</figcaption></figure><figure><svg class="fig fr" viewBox="-60 -60 120 120"><g class="spin">${motif(I2,[0,2],2.4)}</g></svg><figcaption>葉っぱ</figcaption></figure></div><button class="c" data-act="rot">60°回す</button><p class="fnote" data-out="rot">回した角度　0°</p></div>`;},
+ wedge:()=>{let th=PI/3,a0=-PI/2-th/2,ps=[[0,0]];for(let i=0;i<=8;i++)ps.push(sc(u(a0+th*i/8),182));return `<div class="fbox"><svg class="fig fbig" viewBox="-200 -200 400 400"><circle r="199" fill="#141823"/><path d="M${ps.map(P).join('L')}Z" fill="#d9b36f" fill-opacity=".22"/>${kaleido(th,{clean:true})}</svg><p class="fnote">光っている一区画だけが「描いた」部分。残り5区画は、鏡が描いた。</p></div>`;},
+ noether:()=>`<div class="fbox"><div class="rows">${[['時間をずらしても変わらない','エネルギー'],['場所をずらしても変わらない','勢い（運動量）'],['向きを変えても変わらない','回転の勢い（角運動量）']].map(([a,b])=>`<div><span>${a}</span><i>→</i><b>${b}が保存される</b></div>`).join('')}</div></div>`,
+ omega:()=>{let rows=[['Δ⁻','Δ⁰','Δ⁺','Δ⁺⁺'],['Σ*⁻','Σ*⁰','Σ*⁺'],['Ξ*⁻','Ξ*⁰']],o='<path d="M-108 -62L108 -62L0 112Z" fill="none" stroke="#5b4f37" stroke-width="1.2"/>';
+  rows.forEach((r,i)=>r.forEach((n,j)=>{let x=(j-(r.length-1)/2)*60,y=-62+i*58;o+=`<circle cx="${x}" cy="${y}" r="9" fill="#d9b36f"/><text x="${x}" y="${y-15}" class="fl">${n}</text>`;}));
+  o+=`<g data-act="omega" style="cursor:pointer"><circle cx="0" cy="112" r="15" fill="#0d1017" stroke="#f3dcaa" stroke-width="2" stroke-dasharray="4 4" class="qm"/><text x="0" y="118" class="fl qt" style="font-size:16px">？</text></g>`;
+  return `<div class="fbox"><svg class="fig fmid" viewBox="-140 -95 280 230">${o}</svg><p class="fnote" data-out="omega">空席：まだ誰も見たことのない粒子</p></div>`;},
+ map:()=>`<div class="fbox"><div class="nest"><span class="nl">数学</span><div class="nest"><span class="nl">代数学と幾何学</span><div class="nest hot"><span class="nl">リー理論　<small>なめらかな対称性の研究</small></span><div class="leafs"><div>ルート系<small>研究室の矢印の星</small></div><div>鏡映群<small>万華鏡の映し方</small></div><div>表現論<small>対称性がどう働くか</small></div></div><p class="here">設計図（ディンキン図形）は、ここで活躍</p></div></div></div></div>`,
+ plannote:()=>`<div class="fbox"><div class="pn">${dynk('B3',[1,0,2],84,MC)}</div><div class="rows">${[['丸','単純鏡映（鏡1枚）'],['線の本数','鏡どうしの角度'],['＞','矢印（ルート）の長さの違い'],['上の数字','ディンキン・ラベル（点の置き場所）']].map(([a,b])=>`<div><span>${a}</span><i>＝</i><b>${b}</b></div>`).join('')}</div></div>`,
+ dyncox:()=>{let cox=`<svg class="dk" viewBox="-20 -34 120 52" width="180" height="78"><line x1="0" y1="0" x2="40" y2="0"/><line x1="40" y1="0" x2="80" y2="0"/><text x="60" y="-12">4</text><circle cx="0" cy="0" r="11" style="stroke:#d9b36f;fill:#0d1017"/><circle cx="40" cy="0" r="11" style="stroke:#d9b36f;fill:#0d1017"/><circle cx="80" cy="0" r="11" style="stroke:#d9b36f;fill:#0d1017"/></svg>`;
+  return `<div class="fbox"><div class="pair"><figure>${dynk('B3',null,58)}<figcaption>ディンキン図形<br>二重線と「＞」</figcaption></figure><figure>${cox}<figcaption>コクセター図形<br>線に数字「4」</figcaption></figure></div><p class="fnote">どちらも同じ、B₃の万華鏡</p></div>`;},
+ timeline:()=>`<div class="fbox"><ol class="tl">${[['1830ごろ','ガロアが「入れ替えの対称性」で方程式を研究'],['1870年代','リーが「なめらかな対称性」の理論を始める'],['1880〜90年代','キリングとカルタンが、対称性の周期表を完成'],['1918','ネーターが、対称性と保存則の関係を証明'],['1930年代','コクセターが、万華鏡（鏡映群）を分類'],['1940年代','ディンキンが、丸と線の図（設計図）にまとめる'],['1964','A₂の対称性で予言された粒子が見つかる'],['2016','E₈で、8次元の球の詰め方の問題が解ける']].map(([y,e])=>`<li><b>${y}</b><span>${e}</span></li>`).join('')}</ol></div>`,
+ ptable:()=>`<div class="fbox"><div class="pt">${[['A','A₁ A₂ A₃ A₄ A₅ …'],['B','B₂ B₃ B₄ B₅ …'],['C','C₃ C₄ C₅ …'],['D','D₄ D₅ D₆ …']].map(([f,l])=>`<div><b>${f}家</b><span>${l}</span></div>`).join('')}<div class="ex"><b>例外</b><span>G₂　F₄　E₆　E₇　E₈</span></div></div><p class="fnote">上の4行はどこまでも続き、例外は5つだけ</p></div>`,
+ pipe:()=>{const mini=c=>`<svg class="fig fmini" viewBox="-200 -200 400 400"><circle r="199" fill="#141823"/>${c}</svg>`;
+  let st=[[dynk('A4',null,20,MC),'設計図','ディンキン図形','design'],[mini(kaleido(PI/3,{clean:true})),'映し方の一覧','ワイル群','weyl'],[mini(sigil(1)),'点の分身たち','軌道','orbit'],[mini(draw4(COX,150/COXR,true)),'いちばん美しい影','コクセター平面への射影','shadow4'],[mini(sigil(4)),'模様が咲いて','紋章','sigil']];
+  return `<div class="fbox"><ol class="pipe">${st.map(([g,a,b,id])=>{let c=cidx(id);return `<li><div class="pg">${g}</div><div><small>研究室では</small><b>${a}</b><small>数学では</small><em>${b}</em>${open_(c)?`<button class="rf" data-jump="${c}">${numOf(c)}「${CH[c].t}」をふりかえる</button>`:''}</div></li>`;}).join('<li class="ar2">↓</li>')}</ol></div>`;}
+};
+function openCol(k){let c=COLS.find(x=>x.k===k);if(!c)return;
+ const it=x=>typeof x==='string'?`<p>${x}</p>`:FIG[x.f]();
+ $('colbody').innerHTML=`<p class="ck">読みもの</p><h2>${c.t}</h2><p class="lead2">${c.lead}</p>`+c.secs.map(([h,ps])=>`<h3>${h}</h3>`+ps.map(it).join('')).join('')+`<div class="refs"><b>研究室でふれる</b>${refBtns(c.rel)}</div>`;
+ $('col').showModal();$('colbody').scrollTop=0;if(!readCols.has(k)){readCols.add(k);save();}}
+let rotA=0;
+document.addEventListener('click',e=>{let a=e.target.closest('[data-act]');if(!a)return;
+ if(a.dataset.act==='rot'){rotA+=60;document.querySelectorAll('#colbody .spin').forEach(g=>g.style.transform=`rotate(${rotA}deg)`);let o=document.querySelector('[data-out="rot"]');if(o)o.innerHTML=`回した角度　${rotA}°　── 雪の結晶は<b>同じ形</b>、葉っぱは<b>別の向き</b>`;}
+ if(a.dataset.act==='omega'){let t=a.querySelector('.qt');t.textContent='Ω⁻';a.querySelector('.qm').setAttribute('fill','#f3dcaa');t.style.fill='#0d1017';t.style.fontSize='12px';let o=document.querySelector('[data-out="omega"]');if(o)o.innerHTML='<b>オメガ・マイナス</b>　予言どおり、1964年に見つかった';}});
+/* cross references: chapter numbers, 'T1'…'T6' for part II themes, or a column key */
+const REFMAP0={kyoei:[1,'sym'],taisho:[2,'sym'],dynkin:[3,'T1','T4','plan'],kata:[4,'T1','T5','plan'],gun:[5,'sym'],weyl:[5,'read','plan'],kido:[6,'T2','read'],label:[6,'T2','T1','read'],tamentai:[7,'T2'],jigen:[8],coxeter:[9,'T5','read'],kessho:['T3','T6'],wythoff:['T2','plan'],root:['T4','plan'],reigai:['T5','hist'],junkessho:['T6']};
+const REFMAP={kyoei:['mirror','sym'],taisho:['kaleido','sym'],dynkin:['design','T1','T4','plan'],kata:['design','T1','T5','plan'],gun:['weyl','sym'],weyl:['weyl','read','plan'],kido:['orbit','T2','read'],label:['orbit','T2','T1','read'],tamentai:['solid','T2'],jigen:['dim4'],coxeter:['shadow','T5','read'],kessho:['T3','T6'],wythoff:['T2','plan'],root:['T4','plan'],reigai:['T5','hist'],junkessho:['T6']};
+const cidx=id=>CH.findIndex(c=>c.id===id);
+const refC=r=>COLS.some(c=>c.k===r)?r:cidx(r);
+function refBtns(list){return (list||[]).map(refC).filter(r=>r!==-1&&(typeof r==='string'||(open_(r)&&(r!==chap||!$('home').hidden)))).map(r=>{if(typeof r==='string'){let c=COLS.find(x=>x.k===r);return `<button class="rf" data-col="${r}">コラム「${c.t}」を読む</button>`;}
+ return `<button class="rf" data-jump="${r}">${numOf(r)?numOf(r)+'　':''}${CH[r].t}</button>`;}).join('');}
+const more=(list,lead)=>()=>!refBtns(list)?'':`<div class="colk"><p class="mh">${lead||'もっと知りたいときは'}</p>${refBtns(list)}<p>読まなくても、そのまま先へ進めます。</p></div>`;
+/* tappable terms inside plain lines (only words already in the glossary) */
+const WD={'鏡映':['kyoei','鏡に映して、左右を裏返すこと。'],'対称性':['taisho','回したり映したりしても、見た目が変わらない性質。'],
+ '設計図':['dynkin','万華鏡の鏡の組み方（鏡を何枚、何度で組むか）を、丸と線で書いたメモ。丸が鏡、線の本数が鏡どうしの角度。数学では「ディンキン図形」と呼びます。'],
+ 'ディンキン図形':['dynkin','研究室で「設計図」と呼んでいる、丸と線の図の正式な名前。丸が鏡、線の本数が鏡どうしの角度（なし90°・1本60°・2本45°・3本30°）。'],
+ '型番':['kata','設計図につけた名前。A₂なら「A家の、鏡2枚」。大きな文字が家族、小さな数字が鏡の枚数。'],
+ 'ワイル群':['weyl','万華鏡でできる「映し方」を、ぜんぶ集めた一覧。A₂なら6通り。'],'軌道':['kido','ひとつの点を鏡に映しつづけてできる、分身たちのあつまり。'],
+ 'ラベル':['label','点を、それぞれの鏡からどれだけ離して置くかを表す数。0なら、点は鏡の上。'],'多面体':['tamentai','平らな面で囲まれた立体。サイコロなど。'],
+ '次元':['jigen','その世界で、まっすぐ動ける向きの数。線は1、紙の上は2、私たちの空間は3。'],'コクセター平面':['coxeter','影が、いちばんきれいに回して重なる形になる、特別な向きの壁。'],
+ '繰り返し模様':['kessho','同じ並びが、どこまでも繰り返される模様。壁紙やタイルのような。'],'ウィトホフ':['wythoff','設計図の丸を塗る（点を鏡から離す）か、空ける（鏡に乗せる）かで、別の立体を生む方法。'],
+ 'ルート':['root','鏡に直角に突き刺さる矢印。鏡の向きを表す名札。'],'例外型':['reigai','A・B・C・Dのどの家族にも入らない、5つだけの特別な設計図。'],'準結晶':['junkessho','繰り返さないのに、秩序のある並び。']};
+let twHint=false;try{twHint=!!localStorage.getItem('atlas-tw-hint');}catch(e){}
+function linkTerms(h){if(h.includes('<button')||h.includes('<div'))return h;let used=0;
+ let ws=Object.keys(WD).filter(w=>terms.includes(WD[w][0])).sort((x,y)=>y.length-x.length);
+ for(let w of ws){if(used>=2)break;let i=h.indexOf(w);if(i<0)continue;let before=h.slice(0,i);if((before.match(/<button/g)||[]).length>(before.match(/<\/button>/g)||[]).length)continue;
+  h=before+`<button class="tw" data-w="${w}">${w}</button>`+h.slice(i+w.length);used++;}
+ if(used&&!twHint){twHint=true;try{localStorage.setItem('atlas-tw-hint','1');}catch(e){}h+='<span class="twhint">点線の言葉をタップすると、意味をすぐ確かめられます。</span>';}
+ return h;}
+function openPop(w){let [k,d]=WD[w],fc=cidx((REFMAP[k]||[]).find(r=>!COLS.some(c=>c.k===r))||'');
+ $('popbody').innerHTML=`<p class="pk">ことば</p><h3>${w}</h3><p>${d}</p>`+(fc>=0&&fc!==chap&&open_(fc)?`<button class="rf" data-jump="${fc}">はじめて出てきたところ：${numOf(fc)?numOf(fc)+'　':''}${CH[fc].t}</button>`:'')+`<button class="rf" data-g="${k}">用語帳でくわしく見る</button>`;
+ $('pop').showModal();}
+
+const recapTypes=()=>'<div class="types">'+[['A2','鏡2枚・60°','六角の模様'],['B2','鏡2枚・45°','八角の模様'],['G2','鏡2枚・30°','十二角の模様'],['A3','鏡3枚','第4章の立体'],['B3','鏡3枚','角48個の立体'],['A4','鏡4枚','第5章の4次元の影']].map(([t,a,b])=>`<div><strong>${TN(t)}</strong>${dynk(t,null,34,MC)}<span>${a}<br>${b}</span></div>`).join('')+'</div>';
+
+/* ---------- part II helpers ---------- */
+function d12(){if(c12.mode==='3d'){L.innerHTML=draw3(c12.V,c12.E,c12.R,150);return;}
+ let th=PI/3,a0=-PI/2-th/2,G=group(3),o='',dir=[a0+th/2,a0,a0+th][c12.pos],p=sc(u(dir),120);
+ for(let k=0;k<3;k++){let e=sc(u(a0+k*th),182);o+=`<line x1="${N(-e[0])}" y1="${N(-e[1])}" x2="${N(e[0])}" y2="${N(e[1])}" class="gl2"/>`;}
+ let e0=sc(u(a0),182),e1=sc(u(a0+th),182);o+=mirror(a0,5,184,'B')+mirror(a0+th,5,184,'R');
+ let pts=[];for(let g of G){let q=ap(g,p);if(!pts.some(r=>Math.hypot(r[0]-q[0],r[1]-q[1])<2))pts.push(q);}
+ let h=hull(pts);o+=`<path d="M${h.map(P).join('L')}Z" class="shadow on"/>`;for(let q of pts)o+=`<circle cx="${N(q[0])}" cy="${N(q[1])}" r="5" class="pt"/>`;
+ o+=`<circle cx="${N(p[0])}" cy="${N(p[1])}" r="13" class="handle"/>`;L.innerHTML=o;}
+function d13(){let n=c13.n,th=(n-2)*PI/n,ext=2*PI/n,Ls={3:92,4:92,5:84,6:74,8:58}[n],fit=2*PI/th,mx=Math.ceil(fit-1e-9),exact=Math.abs(fit-Math.round(fit))<1e-9,o='';
+ for(let k=0;k<c13.k;k++){let ph=-PI/2+k*th,v=[0,0],pts=[v];for(let i=0;i<n-1;i++){v=[v[0]+Ls*Math.cos(ph+i*ext),v[1]+Ls*Math.sin(ph+i*ext)];pts.push(v);}
+  let bad=!exact&&k===mx-1;o+=`<path d="M${pts.map(P).join('L')}Z" fill="${bad?'#ec97ad':'#d9b36f'}" fill-opacity="${bad?.35:.22}" stroke="${bad?'#ec97ad':'#f3dcaa'}" stroke-width="1.6" stroke-linejoin="round"/>`;}
+ if(!exact&&c13.k===Math.floor(fit+1e-9)){let a=-PI/2+c13.k*th,b=PI*1.5;o+=`<path d="M0 0L${P(sc(u(a),64))}A64 64 0 0 1 ${P(sc(u(b),64))}Z" fill="#9fd6ea" fill-opacity=".3"/>`;}
+ L.innerHTML=o+'<circle r="4" fill="#f3dcaa"/>';}
+function roots13(n){let rs=[];const add=(deg,len)=>{let a=-deg*D;rs.push({v:[Math.cos(a)*len,Math.sin(a)*len],len,deg});};
+ if(n===3)for(let k=0;k<6;k++)add(k*60,1);
+ if(n===4)for(let k=0;k<4;k++){add(k*90,1/Math.SQRT2);add(45+k*90,1);}
+ if(n===6)for(let k=0;k<6;k++){add(k*60,1/Math.sqrt(3));add(30+k*60,1);}
+ return rs;}
+const arrow=(t,col,w,op,glow)=>{let l=Math.hypot(...t)||1,ux=t[0]/l,uy=t[1]/l,hx=t[0]-ux*13,hy=t[1]-uy*13;return `<g opacity="${op}" ${glow?'filter="url(#gl)"':''}><line x2="${N(hx)}" y2="${N(hy)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/><path d="M${N(t[0])} ${N(t[1])}L${N(hx-uy*6.5)} ${N(hy+ux*6.5)}L${N(hx+uy*6.5)} ${N(hy-ux*6.5)}Z" fill="${col}"/></g>`;};
+function d14(){let o='';
+ if(c14.mode==='one'){let a=-c14.ang*D,m=sc(u(a),182),nv=u(a+PI/2);o+=`${mirror(a,-184,184,'S')}<text x="${N(m[0]*.82+nv[0]*14)}" y="${N(m[1]*.82+nv[1]*14)}" class="lbl">鏡</text>`+arrow(sc(nv,130),'#e9c98c',2.6,1)+arrow(sc(nv,-130),'#e9c98c',2.6,1);L.innerHTML=o+'<circle r="3" fill="#ece3cf"/>';return;}
+ let n=c14.n,rs=roots13(n),f=c14.fl,map=v=>v,SIM={3:[120,0],4:[135,0],6:[150,0]}[n],simple=c14.mode==='simple';
+ if(f){let na=Math.hypot(...f.a),ah=[f.a[0]/na,f.a[1]/na],c=Math.cos(PI*f.t);map=v=>{let d=v[0]*ah[0]+v[1]*ah[1];return [v[0]-(1-c)*d*ah[0],v[1]-(1-c)*d*ah[1]];};
+  o+=mirror(Math.atan2(ah[0],-ah[1]),-184,184,'S');}
+ else for(let r of rs){let na=Math.hypot(...r.v),m=[-r.v[1]/na*185,r.v[0]/na*185];o+=`<line x1="${N(-m[0])}" y1="${N(-m[1])}" x2="${N(m[0])}" y2="${N(m[1])}" class="gh"/>`;}
+ for(let r of rs){let si=simple?SIM.indexOf(r.deg):-1,col=si>=0?MC[si]:(n!==3&&r.len===1)?'#e9c98c':'#c9c2b4';o+=arrow(sc(map(r.v),150),col,si>=0?3.6:2.2,simple&&si<0?.35:1,si>=0);}
+ L.innerHTML=o+'<circle r="3" fill="#ece3cf"/>';}
+function bigPlan(t){let q=dynkParts(t,null,MC.concat(MC),null),W=360,H=Math.min(200,q.H*W/q.W);return `<svg class="dk" x="${-W/2}" y="${-H/2-14}" width="${W}" height="${N(H)}" viewBox="${q.x0} ${q.y0} ${q.W} ${q.H}">${q.o}</svg><text y="${N(H/2+40)}" class="big">${TN(t)}</text><text y="${N(H/2+66)}" class="lbl" text-anchor="middle" style="fill:#958b78;font-size:14px">鏡 ${t.slice(1)} 枚</text>`;}
+const legend=()=>'<div class="legend">'+[['○','丸','鏡1枚。丸の数が、鏡の枚数。'],['—','線','2枚の鏡の角度。なし90°・1本60°・2本45°・3本30°。'],['A₂','名前','大きな文字が家族、小さな数字が鏡の枚数。'],['2','数字','点を、その鏡からどれだけ離すか。0は鏡の上。'],['＞','とがり','2本の矢印の長さの違い。先が短いほう。']].map(([s,a,b])=>`<div><span>${s}</span><p><b>${a}</b>${b}</p></div>`).join('')+'</div>'+endHTML();
+function endHTML(){let nx=chap+1<CH.length&&CH[chap+1].p===2;return `<div class="endb"><button class="c" data-toc>目次へ</button>${nx?'<button class="c" data-next>次のテーマへ</button>':''}</div>`;}
+/* E8: 240 roots, Coxeter plane found by averaging the Coxeter element's powers */
+let E8=null,S8=0,E8T='';
+function e8(){if(E8)return E8;let R=[];
+ for(let i=0;i<8;i++)for(let j=i+1;j<8;j++)for(let a of [1,-1])for(let b of [1,-1]){let v=Array(8).fill(0);v[i]=a;v[j]=b;R.push(v);}
+ for(let m=0;m<256;m++){let v=[],ng=0;for(let i=0;i<8;i++){let s=m>>i&1;ng+=s;v.push(s?-.5:.5);}if(ng%2===0)R.push(v);}
+ const S=[[.5,-.5,-.5,-.5,-.5,-.5,-.5,.5],[1,1,0,0,0,0,0,0],[-1,1,0,0,0,0,0,0],[0,-1,1,0,0,0,0,0],[0,0,-1,1,0,0,0,0],[0,0,0,-1,1,0,0,0],[0,0,0,0,-1,1,0,0],[0,0,0,0,0,-1,1,0]];
+ const ref=(a,v)=>{let d=dot(a,v);return v.map((x,i)=>x-d*a[i]);},cox=v=>{for(let a of S)v=ref(a,v);return v;};
+ let y=[.31,.12,-.71,.23,.52,-.18,.93,.41],U=Array(8).fill(0);
+ for(let k=0;k<30;k++){let c=Math.cos(2*PI*k/30);U=U.map((t,i)=>t+c*y[i]);y=cox(y);}
+ let E=[];for(let i=0;i<240;i++)for(let j=i+1;j<240;j++)if(Math.abs(dot(R[i],R[j])-1)<1e-9)E.push([i,j]);
+ E8={R,U,V:cox(U),E};return E8;}
+function pl8(U,V){let nu=Math.hypot(...U);U=U.map(x=>x/nu);let d=dot(V,U);V=V.map((x,i)=>x-d*U[i]);let nv=Math.hypot(...V);return [U,V.map(x=>x/nv)];}
+const RU8=[.7,-.2,.4,-.5,-.3,.6,.1,-.25],RV8=[.1,.6,-.4,.2,-.5,-.1,.45,.3];
+function e8Proj(t){let e=e8(),[U,V]=pl8(RU8.map((x,i)=>(1-t)*x+t*e.U[i]),RV8.map((x,i)=>(1-t)*x+t*e.V[i]));return e.R.map(r=>[dot(r,U),dot(r,V)]);}
+function e8Draw(t,tg){let e=e8();if(!S8){S8=178/Math.max(...[0,.25,.5,.75,1].map(t=>Math.max(...e8Proj(t).map(p=>Math.hypot(...p)))));E8T='M'+hull(e8Proj(1).map(p=>sc(p,S8))).map(P).join('L')+'Z';}
+ let pts=e8Proj(t).map(p=>sc(p,S8)),d='';for(let [a,b] of e.E)d+='M'+P(pts[a])+'L'+P(pts[b]);
+ let o=(tg?`<path d="${E8T}" class="target"/>`:'')+(tg&&t===1?'<circle r="186" class="ring"/>':'')+`<path d="${d}" fill="none" stroke="${t===1?'#f3dcaa':'#d9b36f'}" stroke-opacity="${t===1?.13:.08}" stroke-width=".6"/>`;
+ for(let p of pts)o+=`<circle cx="${N(p[0])}" cy="${N(p[1])}" r="1.9" class="pt"/>`;return o;}
+/* line families, then de Bruijn's rhombi: one tile per crossing */
+const FAMC=['#e9c98c','#9fd6ea','#ec97ad','#b4dc8c','#b9a8f0'],GAM=[.13,.29,.2,-.41,.06];
+function d16(){let n=c16.n,E=[...Array(n).keys()].map(j=>u(j*PI/n)),g=GAM.slice(0,n).map((x,j)=>x+(n===5?c16.ph*Math.cos(4*PI*j/5):0)),o='<clipPath id="cc"><circle r="187"/></clipPath><g clip-path="url(#cc)">';
+ if(!c16.tile){let sp=30;E.forEach((e,j)=>{let t=[-e[1],e[0]];for(let k=-8;k<=8;k++){let c=sc(e,(k+g[j])*sp),a=[c[0]-t[0]*200,c[1]-t[1]*200],b=[c[0]+t[0]*200,c[1]+t[1]*200];o+=`<line x1="${N(a[0])}" y1="${N(a[1])}" x2="${N(b[0])}" y2="${N(b[1])}" stroke="${FAMC[j]}" stroke-width="1.6" stroke-opacity=".8"/>`;}});L.innerHTML=o+'</g>';return;}
+ let Ls={2:30,3:26,4:22,5:20}[n],K=Math.ceil(190/(Ls*n/2))+3,F=[[],[],[]];
+ for(let r=0;r<n;r++)for(let s=r+1;s<n;s++){let a=E[r],b=E[s],det=a[0]*b[1]-a[1]*b[0],cls=n===2?0:n===3?r+s-1:n===4?(s-r===2?0:1):(s-r===1||s-r===4?1:0);
+  for(let kr=-K;kr<=K;kr++)for(let ks=-K;ks<=K;ks++){let p=kr+g[r],q=ks+g[s],z=[(p*b[1]-q*a[1])/det,(a[0]*q-b[0]*p)/det],k=E.map((e,j)=>Math.ceil(e[0]*z[0]+e[1]*z[1]-g[j]));
+   let vt=[[0,0],[1,0],[1,1],[0,1]].map(([x,y])=>{let kk=k.slice(),v=[0,0];kk[r]=kr+x;kk[s]=ks+y;kk.forEach((c,j)=>{v[0]+=c*E[j][0];v[1]+=c*E[j][1];});return sc(v,Ls);});
+   if(Math.hypot((vt[0][0]+vt[2][0])/2,(vt[0][1]+vt[2][1])/2)>190)continue;F[cls].push('M'+vt.map(P).join('L')+'Z');}}
+ L.innerHTML=o.replace('<g clip','<g stroke="#0d1017" stroke-width="1.3" stroke-linejoin="round" clip')+[['#d9b36f',.6],['#9fd6ea',.45],['#ec97ad',.4]].map(([c,a],i)=>F[i].length?`<path d="${F[i].join('')}" fill="${c}" fill-opacity="${a}"/>`:'').join('')+'</g>';}
+
+function tabs(id,list,cur,fn){let w=document.createElement('div');w.className='row tabsc';w.id=id;w.innerHTML=list.map(([v,h])=>`<button class="c tb" data-v="${v}" aria-pressed="${v===cur}">${h}</button>`).join('');w.onclick=e=>{let b=e.target.closest('button');if(!b)return;w.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));fn(b.dataset.v);};return w;}
+const TYPE_TABS=[['3','<span>A₂</span>'],['4','<span>B₂</span>'],['6','<span>G₂</span>']],ANG_TABS=[['3','60°'],['4','45°'],['6','30°']];
+
+function typesGrid(){return '<div class="types">'+['A2','B2','G2','A3','B3','C3','A4','D4'].map(t=>`<div><strong>${TN(t)}</strong>${dynk(t,null,38)}<span>鏡 ${t[1]} 枚</span></div>`).join('')+'</div>';}
+function chain(){let c=[['dynkin','設計図','ディンキン図形'],['weyl','映し方のぜんぶ','ワイル群'],['kido','点の分身たち','軌道'],['tamentai','立体','多面体'],['jigen','4次元へ','次元'],['coxeter','いちばん美しい影','コクセター平面']];
+ return '<div class="chain">'+c.map(([k,a,b])=>`<button data-g="${k}">${a}<em>（${b}）</em></button><i>↓</i>`).join('')+'<button class="fin" data-g="">影の輪に模様が咲いて、紋章</button></div>';}
+
+const CH=[
+ {t:'はじまり',en:'Prologue',id:'pro',g:0,enter(){c9={layer:4};d9();},
+  steps:['図鑑に現れる紋章は、気まぐれな落書きではありません。','どの紋章にも、その土地に眠る「数学のかたち」が、光となって映しだされています。','そのしくみを、ここで少しだけのぞいてみましょう。むずかしい式は、ひとつも使いません。','必要なのは、何枚かの鏡と、ひとつの点だけ。','さあ、研究室へ。']},
+ {t:'鏡にうつす',en:'Reflection',id:'mirror',g:1,enter(){c1={p:[-92,10],moved:0};
+   dragFn=(pt)=>{let p=floorPick(pt);c1.p=[clamp(p[0],-160,-28),clamp(p[1],-140,140)];c1.moved++;d1();poke();};d1();},
+  steps:['紋章のもとは、とても身近なものです。','鏡です。床の上に、一枚の鏡を立ててみました。','手前の印を、指でそっと動かしてみてください。',{wait:()=>c1.moved>8},'鏡の向こうの像も、ついてきます。<br>ただし、左右があべこべに。',{term:'kyoei'},'では、鏡を2枚にしたら？']},
+ {t:'万華鏡',en:'Kaleidoscope',id:'kaleido',g:1,end:true,enter(){c2={th:50*D,changed:false,clean:false,psi:.35,phi:.9,rot:0};
+   ctrl.innerHTML='<div class="row sp"><span class="stt">鏡の角度</span><output id="angv">50.0°</output></div><input id="ang" type="range" min="24" max="100" step="0.1" value="50" aria-label="鏡の角度"><p class="stt" id="s2">うしろ側のつなぎ目で、像がずれている</p>';
+   $('ang').oninput=e=>{let v=+e.target.value;for(let n of [2,3,4,5,6])if(Math.abs(v-180/n)<1.2){v=180/n;e.target.value=v;}
+    c2.th=v*D;if(Math.abs(v-50)>2)c2.changed=true;let n=PI/c2.th,r=Math.round(n);c2.clean=Math.abs(n-r)<.01&&r>=2&&r<=6;
+    $('angv').textContent=v.toFixed(1)+'°';$('s2').innerHTML=c2.clean?`<b>つなぎ目がぴったり合った</b>　── 像は ${2*r} 個`:'うしろ側のつなぎ目で、像がずれている';d2();if(c2.clean)flash();poke();};
+   dragFn=(p,d)=>{c2.psi-=d[0]*.012;c2.phi=clamp(c2.phi-d[1]*.008,0,1.25);c2.rot+=Math.abs(d[0])+Math.abs(d[1]);d2();poke();};d2();},
+  steps:['鏡を2枚、ひらいた本のように床に立てました。','像が像を映して、ぐるりと輪になります。万華鏡のしくみです。','指で台をなぞると、ぐるりと回したり、真上からのぞきこんだりできます。',{wait:()=>c2.rot>60},'下のつまみで、2枚の鏡の角度を変えてみてください。',{wait:()=>c2.changed},'右と左から映り合ってきた像は、いちばんうしろ側で出会います。角度によって、そのつなぎ目がぴったり合ったり、ずれて重なったりします。','つなぎ目がぴったり合う角度を、探してみてください。',{wait:()=>c2.clean},'ぴったり合いました。','ぴったり合うのは、180°をちょうど割りきる角度だけ。90°、60°、45°、36°、30°……。','つなぎ目の合った模様は、回しても映しても、もとの模様と見分けがつきません。',{term:'taisho'},'このうち紋章に使うのは、90°・60°・45°・30°の四つ。','床のタイルのように、模様をすき間なく敷きつめられる角度の仲間です。',{html:more(['T3'],'「なぜこの四つだけ？」は、パート②でくわしく説明しています')},{html:chapEnd}]},
+ {t:'映し方の一覧',en:'Weyl group',id:'weyl',g:2,enter(){const init=n=>{c5={n,g:I2,found:new Map([[key(I2),I2]]),done:c5?.done||false};};c5=null;init(3);
+   ctrl.append(tabs('t5',ANG_TABS,'3',v=>{init(+v);d5();}));
+   let w=document.createElement('div');w.className='row sp';w.innerHTML='<div class="row"><button class="c a" id="bA">青い縁を越えて映す</button><button class="c b" id="bB">赤い縁を越えて映す</button></div><p class="stt" id="cnt"></p>';ctrl.append(w);
+   const go=a=>{let th=PI/c5.n,a0=-PI/2-th/2;c5.g=mul(c5.g,refl(a?a0:a0+th));c5.found.set(key(c5.g),c5.g);if(c5.found.size===2*c5.n&&!c5.done){c5.done=true;flash();}d5();poke();};
+   $('bA').onclick=()=>go(1);$('bB').onclick=()=>go(0);d5();},
+  steps:['ここからは、万華鏡を真上から見下ろして考えます。','合わせ鏡をのぞくと、鏡の奥に、また鏡が見えますね。万華鏡の中でも同じです。うすい点線は、鏡に映って見えている「鏡の姿」です。','鏡に映った鏡にも、模様がちゃんと映りこみます。だから模様は、鏡から鏡へと次々に映って、ぐるりと輪になるのです。','本物の鏡と、映った鏡の姿で区切られた、ケーキを切り分けたような一切れ一切れを「部屋」と呼ぶことにします。光っているのが、印がはじめにいる部屋です。','ボタンを押すと、印が、光っている部屋の青い縁か赤い縁をまたいで、となりの部屋に映ります。','すべての部屋を光らせてみてください。',{wait:()=>c5.done},'どの部屋にも、印がちょうど1つずつ入りました。印の行き先は、部屋の数だけ。いまの60°の万華鏡なら、はじめの部屋も入れて6通りです。','「何もしない」「青で映す」「赤で映す」「青で映してから赤で映す」……。どんな順に映しても、行き先は必ずこの6つのどれかになります。',{term:'gun'},{term:'weyl'},'上のボタンで、鏡の角度を45°や30°に変えても試せます。部屋は8つ、12個と増えていきます。',{html:more(['sym'],'「群」や「対称性」が、数学や物理でどんなふうに大活躍しているかは、コラムで')}]},
+ {t:'点の分身たち',en:'Orbit',id:'orbit',g:2,end:true,enter(){c6={n:3,p:[52,-118],moved:0,on:false,count:6};
+   ctrl.append(tabs('t6',ANG_TABS,'3',v=>{c6.n=+v;d6();}));
+   let w=document.createElement('div');w.className='row sp';w.innerHTML='<p class="stt" id="s6"></p>';ctrl.append(w);
+   dragFn=p=>{let n=c6.n,th=PI/n,a0=-PI/2-th/2,r=Math.hypot(...p);if(r>172)p=sc(p,172/r);
+    for(let k=0;k<n;k++){let e=u(a0+k*th);if(Math.abs(e[0]*p[1]-e[1]*p[0])<8){p=sc(e,dot(e,p));break;}}
+    if(Math.hypot(...p)<9)p=[0,0];c6.p=p;c6.moved++;d6();if(c6.count<2*n&&!c6.on){c6.on=true;flash();}poke();};d6();},
+  steps:['今度は、印のかわりに、点をひとつ置きます。','点を動かしてみてください。',{wait:()=>c6.moved>8},'映された分身たちも、いっしょについてきます。',{term:'kido'},'点を、鏡の線の上に乗せてみてください。',{wait:()=>c6.on},'鏡の上の点は、映しても自分自身に重なります。だから、分身の数が減るのです。','点を置く場所しだいで、分身たちの形が変わる。紋章の形が地点ごとに変わる理由のひとつが、ここにあります。',{html:chapEnd}]},
+ {t:'設計図と型番',en:'Dynkin diagram',id:'design',g:3,end:true,enter(){c3={k:1,tried:new Set([1]),ov:0,shown:false,tabs:false,names:false,mode:'two',lab:false,t:'A2',all:new Set(['A2']),R:m3(rx(.5),ry(.3))};
+   const u3=()=>{ctrl.innerHTML='';
+    if(c3.mode==='two'){if(c3.shown){let t=['A1A1','A2','B2','G2'][c3.k],w=document.createElement('div');w.innerHTML=`<div class="row sp">${plan(t,{cols:MC,h:44})}<p class="stt">鏡の角度 <b>${[90,60,45,30][c3.k]}°</b></p></div>`;ctrl.append(w);
+      if(c3.tabs)ctrl.append(tabs('t3',[['0','線なし'],['1','1本'],['2','2本'],['3','3本']].map(([v,l],i)=>[v,c3.names?`${l}<small class="tn">${TN(['A1A1','A2','B2','G2'][i])}</small>`:l]),String(c3.k),v=>{c3.k=+v;c3.tried.add(c3.k);u3();poke();}));}}
+    else if(c3.mode==='lab'){ctrl.innerHTML='<div class="row sp"><div id="dk6"></div><p class="stt" id="s6"></p></div>';}
+    else{let w=document.createElement('div');w.innerHTML=`<div class="row sp">${plan(c3.t,{cols:MC,h:40})}<p class="stt">${TYPEINFO[c3.t]}</p></div>`;ctrl.append(w);
+      ctrl.append(tabs('t3b',['A2','B2','G2','A3','B3','C3','A4','D4'].map(x=>[x,TN(x)]),c3.t,v=>{c3.t=v;c3.all.add(v);u3();poke();}));}
+    d3();};
+   c3.u=u3;anim=()=>{if(c3.mode==='all'&&'ABC'.includes(c3.t[0])&&c3.t[1]==='3'){c3.R=m3(ry(.005),m3(rx(.002),c3.R));d3();}};
+   dragFn=(p,d)=>{if(c3.mode==='lab'){let n=3,th=PI/n,a0=-PI/2-th/2,r=Math.hypot(...p);if(r>172)p=sc(p,172/r);for(let k=0;k<n;k++){let e=u(a0+k*th);if(Math.abs(e[0]*p[1]-e[1]*p[0])<8){p=sc(e,dot(e,p));break;}}if(Math.hypot(...p)<9)p=[0,0];c6.p=p;c6.moved++;d6();poke();return;}if(c3.mode==='all'&&c3.t[1]==='3'){c3.R=m3(ry(d[0]*.012),m3(rx(-d[1]*.012),c3.R));d3();}};u3();},
+  steps:['鏡が2枚なら、万華鏡はこうして絵に描けます。','でも、鏡が3枚、4枚……と増えていくと、万華鏡は立体になり、さらには目に見えない高い次元に入りこんで、絵に描けなくなります。','そこで数学者は、万華鏡の絵のかわりに、「どの鏡を、どんな角度で組むか」だけを書きとめる、かんたんなメモを考えました。','それが「設計図」です。決まりは、たった2つ。いっしょに書いてみましょう。',()=>{c3.ov=1;c3.u();},'決まり1：鏡1枚を、丸1つで書く。青い鏡は、青い丸に。',()=>{c3.ov=2;c3.u();},'赤い鏡は、赤い丸に。',()=>{c3.ov=3;c3.u();},'決まり2：2枚の鏡の角度を、丸と丸をつなぐ線の本数で書く。いまの角度は60°。60°は、線1本と決まっています。',()=>{c3.shown=true;c3.u();flash();},'これで設計図のできあがり。下の「設計図」の枠に、同じものを書き写しました。',()=>{c3.tabs=true;c3.u();},'角度と線の本数の組み合わせは、4通りだけ。ボタンで線の本数を変えて、万華鏡と見比べてみてください。',{wait:()=>c3.tried.size>=4},'線なしは90°、1本は60°、2本は45°、3本は30°。線が多いほど、鏡の角度はせまくなり、像が増えます。',{term:'dynkin'},()=>{c3.names=true;c3.u();},'この4つの設計図には、それぞれ名前がついています。ボタンの下に出てきた、小さな文字です。','線1本はA₂、2本はB₂、3本はG₂、線なしはA₁×A₁。','大きな文字は組み方の「家族」、右下の小さな数字は鏡の枚数。A₂なら、「A家の、鏡2枚」です。',{term:'kata'},()=>{c3.mode='lab';c6={n:3,p:[52,-118],moved:0,on:false,count:6};c3.u();},'第2章で動かした点を、思い出してください。','点をどこに置くかも、設計図に書きこめます。点を動かして、設計図の丸の上の数字を見てみてください。',{wait:()=>c6.moved>8},'丸の上の数字が、点とその鏡とのあいだの距離です。0なら、点はその鏡の上。数字が大きいほど、鏡から遠く離れています。',{term:'label'},'こうして設計図は、「鏡の組み方」と「点の置き場所」を、まとめて書きとめるメモになりました。','図鑑の紋章も、ひとつひとつが、こうした設計図から生まれています。',{html:more(['T1','plan'],'設計図の読み方や、数学での正式な名前は、こちらでくわしく')},{html:chapEnd}]},
+ {t:'立体になる',en:'Polyhedron',id:'solid',g:4,enter(){c7={R:m3(rx(.5),ry(.3)),show:1,rot:0,touched:false,t:'A3',tried:new Set(['A3']),tabs:false};c7.P=poly3('A3');
+   const u7=()=>{ctrl.innerHTML='<div class="row sp">'+plan(c7.t,{cols:MC,h:40})+`<p class="stt" style="white-space:nowrap">鏡3枚<br>角 <b>${c7.P.V.length}</b> 個</p></div>`;
+     if(c7.tabs)ctrl.append(tabs('t7',[['A3','A₃'],['B3','B₃'],['A2A1','A₂×A₁'],['A1A1A1','A₁×A₁×A₁']],c7.t,v=>{c7.t=v;c7.P=poly3(v);c7.tried.add(v);u7();d7();poke();}));};
+   c7.u=u7;dragFn=(p,d)=>{c7.touched=true;c7.rot+=Math.abs(d[0])+Math.abs(d[1]);c7.R=m3(ry(d[0]*.012),m3(rx(-d[1]*.012),c7.R));d7();poke();};
+   anim=()=>{if(!c7.touched){c7.R=m3(ry(.004),m3(rx(.0016),c7.R));d7();}};u7();d7();},
+  steps:['鏡を3枚にすると、像は平らな床からはみ出して、空間いっぱいに散らばります。','ガラスのように光っている3枚の面が、3枚の鏡。色は、設計図の丸の色と同じです。','A₃の万華鏡で点をひとつ映しつくすと、24個の点の群れになります。','1枚の鏡で映り合う点どうしを、線で結ぶと……',()=>{c7.show=2;d7();flash();},'立体が現れました。指で回してみてください。',{wait:()=>c7.rot>40},'平らな面で囲まれたこの形を、多面体と呼びます。',{term:'tamentai'},'六角形の面が8枚、四角形の面が6枚。',()=>{c7.tabs=true;c7.u();},'設計図を変えると、どうなるでしょう。ボタンで切りかえてみてください。',{wait:()=>c7.tried.size>=3},'鏡の組み方が変わると、立体もがらりと変わります。B₃は、角が48個もある豊かな形。','A₂×A₁は、A₂の設計図と丸ひとつ（A₁）を、線でつながずに並べたもの。60°に開いた2枚の鏡に、直角に交わる鏡をもう1枚足した組み方です。だから、六角形の柱になります。','A₁×A₁×A₁は、3枚の鏡がどれも直角。だから、箱の形。線でつながっていない丸は直角、という決まりが、そのまま形に出ています。','では、こうした立体を、紙の上に描くには、どうすればいいでしょう。']},
+ {t:'美しい影',en:'Coxeter plane',id:'shadow',g:4,end:true,enter(){c8={mode:'scene',R:m3(rx(.55),ry(.42)),found:false,found4:false,t:0,al:null,srot:0};
+   const score=()=>(Math.abs(c8.R[6])+Math.abs(c8.R[7])+Math.abs(c8.R[8]))/Math.sqrt(3);
+   const align=()=>{if(c8.al)return;let d=[Math.sign(c8.R[6])||1,Math.sign(c8.R[7])||1,Math.sign(c8.R[8])||1].map(x=>x/Math.sqrt(3)),w=a3(c8.R,d),ax=[w[1],-w[0],0],n=Math.hypot(...ax),an=Math.acos(clamp(w[2],-1,1));c8.al=n<1e-6?{ax:[1,0,0],left:0}:{ax:ax.map(x=>x/n),left:an};};
+   c8.ui=()=>{if(c8.mode==='scene')ctrl.innerHTML='<p class="stt">指で、サイコロを回せます</p>';else{ctrl.innerHTML='<div class="row sp" id="r8"><p class="stt">指で回せます</p><button class="c" id="ans">答えを見る</button></div>';$('ans').onclick=align;}};c8.ui();
+   dragFn=(p,d)=>{if(c8.mode==='scene'){c8.R=m3(ry(d[0]*.012),m3(rx(-d[1]*.012),c8.R));c8.srot+=Math.abs(d[0])+Math.abs(d[1]);d8();poke();return;}if(c8.mode!==3||c8.al||c8.found)return;c8.R=m3(ry(d[0]*.012),m3(rx(-d[1]*.012),c8.R));if(score()>Math.cos(7*D))align();d8();};
+   anim=()=>{if(!c8.al)return;let st=Math.min(c8.al.left,.05);c8.R=m3(rod(c8.al.ax,st),c8.R);c8.al.left-=st;if(c8.al.left<=1e-9){if(!c8.al.spin){let q=CUBE.V.map(v=>a3(c8.R,v)).sort((a,b)=>Math.hypot(b[0],b[1])-Math.hypot(a[0],a[1]))[0],al=Math.atan2(q[1],q[0])+PI/2,dl=al-Math.round(al/(PI/3))*(PI/3);c8.al={ax:[0,0,dl>0?-1:1],left:Math.abs(dl),spin:true};}else{c8.al=null;if(!c8.found){c8.found=true;flash();poke();}}}d8();};
+   d8();},
+  steps:['紙に描かれた立体の絵は、どれも「影」のようなものです。立体を、平らな面に写しとっているからです。','ここに、宙に浮かんだサイコロと、その奥に一枚の壁があります。','右上に光っているのが光源です。とても遠くから、まっすぐな光がサイコロに当たっています。','サイコロの角から壁へ伸びる点線は、光の通り道。壁にぶつかったところに、角の影ができます。','指でサイコロをいろいろな向きに回して、壁に落ちる影の点が動きまわるのを、楽しんでみてください。',{wait:()=>c8.srot>120},'3次元のサイコロが、2次元の壁に写って、平らな形になりました。これが「影を写す」ということです。',()=>{c8.mode=3;c8.R=m3(rx(.18),ry(.22));c8.ui();d8();},'では、ゲームです。壁に、点線で六角形を描いておきました。サイコロの向きをリセットしたので、ここから探してみましょう。','サイコロを回して、壁の影を、点線の六角形にぴったり重ねてみてください。',{wait:()=>c8.found},'サイコロの角を、まっすぐ壁に向けたときの影です。','この正六角形は、60°回すたびに、ぴたりと元に重なります。','じつは、サイコロの面を正面に向けても、影は正方形になって、90°回すと重なります。でもそれだと、奥の角が手前の角のうしろに隠れて、8つの角が4つの点に重なってしまいます。','角を向けると、6つの角が輪になって並び、回して重なる回数もいちばん多くなります。立体の作りが、いちばんよく見える影なのです。','このように、影がいちばんきれいに、くるりと回して重なる形になる特別な向き。その向きの壁を、コクセター平面と呼びます。',{term:'coxeter'},'立体の形も、ちょうどいい向きから影を写せば、平らな紙の上に描きとめられるのです。',{html:chapEnd}]},
+ {t:'4次元をのぞく',en:'The fourth dimension',id:'dim4',g:5,enter(){c10={dim:0,t:1,phi:0,R:TILT(0),busy:false,turned:false,tt:0};
+   const u10=()=>{if(c10.dim<4){ctrl.innerHTML=`<div class="row sp"><p class="stt">いまの次元 <b>${c10.dim}</b></p><button class="c ${c10.busy||!c10.open?'':'go'}" id="ext" ${c10.busy||!c10.open?'disabled':''}>のばす</button></div>`;$('ext').onclick=ext;}
+    else{ctrl.innerHTML='<div class="row sp"><span class="stt">4本目の向きに回す</span><output id="phv">0°</output></div><input id="ph" type="range" min="0" max="360" step="1" value="0" aria-label="4本目の向きに回す"><p class="stt">指でなぞると、ふつうの3次元の回転</p>';
+     $('ph').oninput=e=>{c10.phi=+e.target.value*D;$('phv').textContent=e.target.value+'°';if(+e.target.value>70&&!c10.turned){c10.turned=true;flash();}d10();poke();};}};
+   const ext=()=>{if(c10.busy||c10.dim>=4||!c10.open)return;c10.dim++;c10.t=0;c10.busy=true;c10.open=false;u10();};
+   c10.open=false;c10.u=u10;
+   anim=()=>{if(!c10.busy){if(c10.dim>=1){c10.tt+=.012;d10wob();d10();}return;}c10.t=Math.min(1,c10.t+.018);if(c10.dim===3)c10.R=TILT(c10.t);d10();if(c10.t>=1){c10.busy=false;u10();flash();poke();}};
+   dragFn=(p,d)=>{if(c10.dim<3||c10.busy)return;c10.dragged=true;c10.R=m3(ry(d[0]*.012),m3(rx(-d[1]*.012),c10.R));d10();};
+   u10();d10();},
+  steps:['4次元を、いきなり想像するのはむずかしい。だから、アリに案内してもらいながら、0次元から一段ずつのぼってみます。','ここにあるのは、点がひとつ。大きさも広がりもない、0次元の世界。アリは、一歩も動けません。',()=>{c10.open=true;c10.u();},'点を動かすと、通ったあとが線になります。「のばす」を押してみてください。',{wait:()=>c10.dim>=1&&!c10.busy},'線の上のアリは、前と後ろにしか進めません。動ける向きが1つ。これが1次元です。',{term:'jigen'},()=>{c10.open=true;c10.u();},'次は、この線を、横へずらしてみます。',{wait:()=>c10.dim>=2&&!c10.busy},'正方形になりました。アリは、前後に加えて左右にも、ななめにも、紙の上を自由に歩けるようになりました。もとになる向きは、前後と左右の2つ。2次元、一枚の紙の上の世界です。','では、この紙を1枚、また1枚と、上へ積み重ねていくと？','本や、コピー用紙の束のように、厚みのある「立体」になりますね。',()=>{c10.open=true;c10.u();},'正方形を、紙から離れる「高さ」の向きへのばしてみましょう。',{wait:()=>c10.dim>=3&&!c10.busy},'立方体。アリは、床だけでなく、壁をよじのぼり、天井も歩けるようになりました。いまアリがいる面が、ほんのり色づきます。前後・左右に加えて、上と下へも進めるのです。','もとになる向きは、縦・横・高さの3つ。私たちが暮らしている、3次元の世界です。指でなぞると、立方体を回して、いろいろな向きからのぞけます。','では、4本目の向きは？　縦とも、横とも、高さとも、ぜんぶに直角な向き。','アリにも、私たちにも、その向きへは一歩も進めません。けれど数学の上では、迷わずに「のばす」ことができます。',()=>{c10.open=true;c10.u();},'押してみてください。',{wait:()=>c10.dim>=4&&!c10.busy},'立方体が動いた跡。4次元の立方体です。','この4本目の向きを、たとえば「時間」だと考えてみましょう。','外側の大きな立方体が「いま」の立方体。内側の小さな立方体は、同じ立方体の「少し未来」の姿です。遠くのものほど小さく見えるように、未来を遠くに描いています。','アリは、立方体の中を歩きまわりながら、時間の向きにも少しずつ進んでいきます。いまの立方体から、未来の立方体へ。角と角をつなぐ線は、時間の中で角が通った道です。','ただし、時間はあくまで想像を助けるためのたとえ。数学の4本目の向きは、縦・横・高さと同じ、ふつうの「向き」のひとつです。だから、その向きを使って回すこともできます。','つまみで、4本目の向きを使って回してみてください。',{wait:()=>c10.turned},'内側の立方体が外へ、外側が内へ。形がひっくり返るように見えます。','ぐるぐる回しても、すぐに「わかった！」とはならないはずです。それで大丈夫。数学者でも、4次元をそのまま頭の中に思い描くことはできません。ゆっくり眺めて、気長に考えてみてくださいね。','でも、形そのものは少しも変わっていません。画面に見えているのは、4次元の立方体を平らな画面に写しとった、いわば「影」だからです。','第4章では、サイコロの影をいちばん美しく写す向きを探しました。次は、4次元の形で、それをやってみましょう。']},
+ {t:'4次元の影',en:'Shadow of 4D',id:'shadow4',g:5,end:true,enter(){c8={mode:4,R:m3(rx(.55),ry(.42)),found:false,found4:false,t:0,al:null,srot:0};cX={t:'A2',all:new Set(['A2']),R:m3(rx(.5),ry(.3)),on:false};
+   const u4=()=>{if(!cX.on){ctrl.innerHTML=`<div class="row sp">${plan('A4',{cols:MC,h:36})}<span class="stt">影を見る向き <output id="tv">${Math.round(c8.t*100)}</output></span></div><input id="tt" type="range" min="0" max="100" step="0.5" value="${c8.t*100}" aria-label="影を見る向き">`;
+     $('tt').oninput=e=>{let v=+e.target.value;if(v>=97){v=100;e.target.value=100;}c8.t=v/100;$('tv').textContent=Math.round(v);if(v===100&&!c8.found4){c8.found4=true;flash();}d8();poke();};d8();}
+    else{ctrl.innerHTML=`<div class="row sp">${plan(cX.t,{cols:MC,h:36})}<p class="stt">${TYPEINFO[cX.t]}</p></div>`;ctrl.append(tabs('tX',['A2','B2','G2','A3','B3','C3','A4','D4'].map(x=>[x,TN(x)]),cX.t,v=>{cX.t=v;cX.all.add(v);u4();poke();}));svg.classList.remove('noframe');L.innerHTML=drawType(cX.t,cX.R);}};
+   cX.u=u4;anim=()=>{if(cX.on&&cX.t[1]==='3'){cX.R=m3(ry(.005),m3(rx(.002),cX.R));L.innerHTML=drawType(cX.t,cX.R);}};
+   dragFn=(p,d)=>{if(cX.on&&cX.t[1]==='3'){cX.R=m3(ry(d[0]*.012),m3(rx(-d[1]*.012),cX.R));L.innerHTML=drawType(cX.t,cX.R);}};u4();},
+  steps:['第4章では、サイコロに光を当てて、壁に影を写しました。4次元の形にも、同じように光を当てて、平らな壁に影を写すことができます。','ここにあるのは、A₄の設計図（A家の、鏡4枚）から生まれる、4次元の点の群れ。120個の点があります。','いまは、でたらめな向きから影を写しています。つまみを動かして、影を点線の十角形にそろえてみてください。',{wait:()=>c8.found4},'120個の点が、36°回すたびにぴたりと重なる、十回対称の影を落としました。これも、コクセター平面に写した影です。','目には見えない4次元の形も、ちょうどいい向きから影を写せば、紙の上で眺められるのです。',()=>{cX.on=true;cX.u();},'これで、紋章に使われている設計図を、すべて読めるようになりました。全部で8つです。','ボタンで切りかえてみてください。鏡2枚は平らな模様に、鏡3枚は立体に（ガラスの面が3枚の鏡）、鏡4枚は4次元の影になります。','鏡4枚の形には、鏡を描きこんでいません。4次元の鏡は、空間をまるごと仕切る「壁」のようなもので、影の上に描くと、かえってわかりにくくなってしまうからです。鏡4枚のものは、影の写り方だけを触って楽しんでみてください。',{wait:()=>cX.all.size>=4},'C₃は、万華鏡としてはB₃とまったく同じ形。設計図の線のちがいには、別の意味が隠れています。','ちなみにアルファベットは、数学者たちが分類のときに順に振ったラベル。文字そのものに、深い意味はありません。',{html:chapEnd}]},
+ {t:'紋章になる',en:'Sigil',id:'sigil',g:6,end:true,enter(){c9={layer:1};d9();},
+  steps:['さきほどの、4次元の影。じっと見ていると、ここから紋章が浮かびあがってきます。',()=>{c9.layer=2;d9();},'影の点は、中心から決まった距離をたもって、いくつもの輪をつくっています。まるで、星々のめぐる軌道のように。','紋章に宿るのは、点そのものではありません。この「輪」と、「十回の回転対称」です。',()=>{c9.layer=3;d9();},'輪に沿って、十回対称の模様が、ひとりでに咲いていきます。',()=>{c9.layer=4;d9();flash();},'そして色がにじむと──紋章が、姿をあらわしました。','鏡から紋章まで、たどってきた道です。',{html:chain},'区の紋章も、都道府県の紋章も、秘境の紋章も。どれもこの影の輪と回転対称から生まれ、その土地ならではの姿で現れます。','もっとも、この図鑑には、決まりから少しはみ出した気まぐれな紋章も、ときどきまぎれこんでいます。それもまた、図鑑にかけられた魔法のうち。','どの土地にも、その土地だけの鏡の組み方と、点の置き場所が眠っています。だから歩くたびに、ちがう紋章が目をさますのです。',{html:more(['read','hist'],'この旅の道のりが、数学の世界でどう呼ばれ、何のために生まれたのか。気になったら、コラムへ')},{html:()=>'<div class="brk"><p class="bk">パート①「紋章のできるまで」おわり</p><p>おつかれさまでした。記録は自動で保存されています。目次に、パート②「鏡の奥へ」が開きました。</p><div class="endb"><button class="c go" data-toc>目次へ</button><button class="c" data-g="">用語帳をひらく</button></div></div>'}]},
+ {t:'設計図を読む',en:'Reading the plan',id:'T1',p:2,end:true,enter(){c11={k:1,tapped:false,tried:new Set([1]),hl:-1,mode:'two',nm:'A2',ov:0,sp:false};
+   const u=()=>{let m=c11.mode;ctrl.innerHTML='';
+    if(m==='two'){let t=['A1A1','A2','B2','G2'][c11.k];if(c11.sp){let w=document.createElement('div');w.className='row sp tapn';w.innerHTML=plan(t,{cols:MC,h:44})+`<p class="stt">鏡の角度 <b>${[90,60,45,30][c11.k]}°</b></p>`;ctrl.append(w);}
+     if(c11.lines)ctrl.append(tabs('t11',[['0','線なし'],['1','1本'],['2','2本'],['3','3本']],String(c11.k),v=>{c11.k=+v;c11.tried.add(c11.k);u();poke();}));
+     L.innerHTML=kaleido(PI/[2,3,4,6][c11.k],{clean:true,hl:c11.hl})+(c11.ov?planOv(PI/[2,3,4,6][c11.k],c11.ov):'');}
+    else if(m==='name'){let t=c11.nm;let w=document.createElement('div');w.className='namebd';w.innerHTML=`<span class="big">${t[0]}<sub>${t[1]}</sub></span><div><p><b>${t[0]}</b>家族の名前</p><p><b>${t[1]}</b>鏡の枚数（丸の数）</p></div>`;ctrl.append(w);
+     ctrl.append(tabs('t11n',['A2','B2','G2'].map(x=>[x,TN(x)]),t,v=>{c11.nm=v;u();}));
+     let r=document.createElement('div');r.className='row';r.innerHTML=plan(t,{cols:MC,h:40});ctrl.append(r);L.innerHTML=kaleido(PI/{A2:3,B2:4,G2:6}[t],{clean:true});}
+    else{let r=document.createElement('div');r.className='row sp tapn';r.innerHTML=plan('A3',{cols:MC,h:c11.lab?52:44,lab:c11.lab})+'<p class="stt">鏡3枚の万華鏡</p>';ctrl.append(r);}};
+   c11.u=u;ctrl.onclick=e=>{let c=e.target.closest('.tapn circle[data-n]');if(!c||c11.mode!=='two')return;c11.hl=+c.dataset.n;c11.tapped=true;u();clearTimeout(c11.tm);c11.tm=setTimeout(()=>{c11.hl=-1;if(c11.mode==='two')u();},1400);poke();};
+   u();},
+  steps:['このテーマでは、パート①に出てきた「設計図」を、ゆっくり読み直します。','設計図とは、万華鏡の絵のかわりに、「どの鏡を、どんな角度で組むか」だけを書きとめたメモのことでした。','鏡が3枚、4枚、8枚……と増えると、万華鏡は目に見えない高い次元に入りこみ、絵に描けなくなります。だから、このメモが必要になるのです。','設計図が読めるようになると、図鑑の紋章が、どんな万華鏡から生まれたのかがわかるようになります。','まずは書き方を、もう一度。鏡2枚を60°で組んだ、この万華鏡で。',()=>{c11.ov=1;c11.u();},'鏡1枚を、丸1つで書きます。青い鏡は、青い丸に。',()=>{c11.ov=2;c11.u();},'赤い鏡は、赤い丸に。',()=>{c11.ov=3;c11.u();},'2枚の鏡の角度は、丸と丸をつなぐ線の本数で書きます。60°なら、線1本。',()=>{c11.ov=0;c11.sp=true;c11.u();flash();},'書き写したものが、下の「設計図」の枠です。丸2つが、線1本でつながっています。','どちらかの丸をタップしてみてください。その丸にあたる鏡が光ります。',{wait:()=>c11.tapped},'丸の数は、そのまま鏡の枚数です。','では、丸と丸をつなぐ線は何でしょう。','線は、2枚の鏡がどれだけ開いているか、その角度を表しています。',()=>{c11.lines=true;c11.u();},'ボタンで線の本数を変えて、上の万華鏡と見比べてみてください。',{wait:()=>c11.tried.size>=4},'線なしは90°。1本は60°。2本は45°。3本は30°。','線が増えるほど、鏡の角度はせまくなり、映る像が増えていきます。',()=>{c11.mode='name';c11.u();},'つぎは、設計図の名前。A₂、B₂、G₂……というものです。','大きな文字は「家族の名前」、右下の小さな数字は「鏡の枚数」です。','A₂は「A家の、鏡2枚」。線1本でつながる家族です。','B₂は「B家の、鏡2枚」。端に二重線がある家族。','G₂は「G家の、鏡2枚」。三重線をもつ、鏡2枚だけの小さな家族です。',()=>{c11.mode='three';c11.u();c7={R:m3(rx(.5),ry(.3)),show:2,rot:0,touched:false};anim=()=>{c7.R=m3(ry(.004),m3(rx(.0016),c7.R));L.innerHTML=draw3(A3V,A3.E,c7.R,62);};},'鏡が3枚になると、丸も3つ並びます。A₃、「A家の鏡3枚」です。','1つ目と3つ目の丸は、線でつながっていません。','線なしは90°。この2枚の鏡は、直角に立っているということです。','つながっていない丸どうしは、いつも直角。設計図は、角度が直角でない鏡どうしだけを線で結んでいるのです。',()=>{c11.lab=[1,0,2];c11.u();},'図鑑の紋章の設計図では、丸の上に数字が書かれることがあります。','この数字は、点をその鏡からどれだけ離して置くか。0なら鏡の上、数が大きいほど遠く。','パート①の第2章で動かした、あの点の置き場所のことです。','最後に、二重線や三重線に「＞」がつくことがあります。これは「鏡の矢印」のテーマで説明します。','設計図の読み方を、まとめておきます。',{html:legend}]},
+ {t:'点の置き場所で変わる形',en:'Wythoff',id:'T2',p:2,end:true,enter(){c12={mode:'2d',pos:0,tried2:new Set([0]),lab:[1,0,0],tried3:new Set(['100']),R:m3(rx(.5),ry(.3)),touched:false};
+   const u=()=>{ctrl.innerHTML='';
+    if(c12.mode==='2d'){let fill=[[1,1],[0,1],[1,0]][c12.pos];let w=document.createElement('div');w.className='row sp';w.innerHTML=plan('A2',{cols:MC,fill,h:44})+`<p class="stt">${['両方の鏡から離した','青い鏡の上','赤い鏡の上'][c12.pos]}</p>`;ctrl.append(w);
+     ctrl.append(tabs('t12',[['0','両方から離す'],['1','青い鏡の上'],['2','赤い鏡の上']],String(c12.pos),v=>{c12.pos=+v;c12.tried2.add(c12.pos);u();poke();}));d12();}
+    else{let w=document.createElement('div');w.className='row sp tapn';w.innerHTML=plan('B3',{cols:MC,fill:c12.lab,h:52})+`<p class="stt" id="s12"></p>`;ctrl.append(w);u3();}};
+   const u3=()=>{let [a,b2,c]=c12.lab,w=[a+b2+c/2,b2+c/2,c/2],V=[];
+     for(let p of perms([0,1,2]))for(let sg=0;sg<8;sg++){let v=p.map((k,i)=>w[k]*((sg>>i&1)?-1:1));if(!V.some(q=>Math.hypot(q[0]-v[0],q[1]-v[1],q[2]-v[2])<1e-6))V.push(v);}
+     let md=Infinity;for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++)md=Math.min(md,Math.hypot(V[i][0]-V[j][0],V[i][1]-V[j][1],V[i][2]-V[j][2]));
+     let E=[];for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++)if(Math.hypot(V[i][0]-V[j][0],V[i][1]-V[j][1],V[i][2]-V[j][2])<md+1e-6)E.push([i,j]);
+     let mx=Math.max(...V.map(v=>Math.hypot(...v)));c12.V=V.map(v=>v.map(x=>x/mx));c12.E=E;
+     let nm={'100':'正八面体','001':'立方体','010':'立方八面体','110':'切頂八面体','011':'切頂立方体','101':'斜方立方八面体','111':'斜方切頂立方八面体'}[c12.lab.join('')];
+     $('s12').innerHTML=`<b>${nm}</b><br>角 ${V.length} 個`;d12();};
+   c12.u=u;ctrl.onclick=e=>{let c=e.target.closest('.tapn circle[data-n]');if(!c||c12.mode!=='3d')return;let i=+c.dataset.n,l=c12.lab.slice();l[i]=1-l[i];if(!l.some(Boolean))return;c12.lab=l;c12.tried3.add(l.join(''));u();poke();};
+   dragFn=(p,d)=>{if(c12.mode!=='3d')return;c12.touched=true;c12.R=m3(ry(d[0]*.012),m3(rx(-d[1]*.012),c12.R));d12();};
+   anim=()=>{if(c12.mode==='3d'&&!c12.touched){c12.R=m3(ry(.004),m3(rx(.0016),c12.R));d12();}};u();},
+  steps:['パート①の第2章で、点を鏡の線に乗せると、分身の数が減りました。','このテーマでは、点の置き場所によって、形そのものが変わることを見ていきます。','まずは、おなじみの60°の万華鏡で。点と、その分身たちを結んだ形が見えています。','ボタンで、点の置き場所を3通りに変えてみてください。',{wait:()=>c12.tried2.size>=3},'両方の鏡から離すと六角形。どちらかの鏡に乗せると、分身が重なって三角形になります。','設計図では、点を「離した」鏡の丸を塗りつぶし、点を「乗せた」鏡の丸は、中を空けておきます。','ボタンを押すと、設計図の丸の塗り方も変わります。見比べてみてください。',()=>{c12.mode='3d';c12.u();},'次は、鏡を3枚にします。点の分身たちは、立体になります。','設計図の丸は3つ。丸をタップすると、「塗る（離す）」と「空ける（乗せる）」が切りかわります。','いろいろな組み合わせを試してみてください。指で立体を回すこともできます。',{wait:()=>c12.tried3.size>=4},'立方体、正八面体、サッカーボールのような形まで。どれも、同じ3枚の鏡から生まれています。',{term:'wythoff'},'丸を3つとも塗ると、角が48個もある、いちばん豊かな形になります。','図鑑の紋章でも、地点ごとに点の置き場所が変わります。だから同じ型でも、紋章の形が大きく変わるのです。',{html:endHTML}]},
+ {t:'四つの角度のわけ',en:'Tiling',id:'T3',p:2,end:true,enter(){c13={n:3,k:0,done:new Set()};
+   ctrl.append(tabs('t13',[['3','三角'],['4','四角'],['5','五角'],['6','六角'],['8','八角']],'3',v=>{c13.n=+v;c13.k=0;u();}));
+   let w=document.createElement('div');w.className='row sp fix';w.innerHTML='<p class="stt" id="s13"></p><button class="c" id="b13">並べる</button>';ctrl.append(w);
+   const u=()=>{let n=c13.n,th=(n-2)*PI/n,fit=2*PI/th,mx=Math.ceil(fit-1e-9),exact=Math.abs(fit-Math.round(fit))<1e-9,k=c13.k,msg=k?`${k} 枚`:'「並べる」を押すと、1枚ずつ置いていきます';
+     if(!exact&&k===Math.floor(fit+1e-9))msg=`${k} 枚　── すき間が ${Math.round((2*PI-k*th)/D)}° 残る`;if(k===mx)msg=exact?'<b>ぴったり一周</b>':'<b>重なってしまう</b>';
+     $('s13').innerHTML=msg;$('b13').textContent=k>=mx?'やり直す':'並べる';d13();};
+   $('b13').onclick=()=>{let n=c13.n,mx=Math.ceil(2*PI/((n-2)*PI/n)-1e-9);if(c13.k>=mx)c13.k=0;else{c13.k++;if(c13.k===mx){c13.done.add(n);flash();}}u();poke();};u();},
+  steps:['パート①で、紋章に使う鏡の角度は、90°・60°・45°・30°の四つだけ、と言いました。','なぜ、この四つだけなのでしょう。ヒントは、お風呂場の床のタイルです。','床いっぱいにタイルを貼るには、どの角でも、タイルがすき間なく、ぴったり一周しないといけません。','ひとつの角のまわりに、同じ形のタイルを1枚ずつ並べてみましょう。','三角・四角・五角・六角・八角。いろいろ試してみてください。',{wait:()=>c13.done.has(5)&&c13.done.size>=3},'三角・四角・六角は、ぴったり一周します。','五角は、すき間が残ってしまいます。八角は、重なってしまいます。','すき間なく敷きつめられるタイルなら、同じ並びをどこまでも繰り返せます。壁紙や着物の柄のような、「繰り返し模様」です。','繰り返し模様を、くるりと回してもとの模様と重ねられるのは、半回転（2回）・3回・4回・6回の対称のときだけ。','5回や8回の対称をもつ繰り返し模様は、ありえないことが証明されています。',{term:'kessho'},'万華鏡の鏡の角度でいうと、2回は90°、3回は60°、4回は45°、6回は30°。','これが、四つの角度の正体でした。紋章のもとになる万華鏡は、「繰り返し模様にもなれる」仲間から選ばれているのです。','36°のような、ほかの角度の万華鏡も、それはそれで美しい模様をつくります。ただ、繰り返し模様にはなれません。','その不思議な世界は、「繰り返さない模様」のテーマで。',{html:endHTML}]},
+ {t:'鏡の矢印',en:'Root system',id:'T4',p:2,end:true,enter(){c14={mode:'one',ang:30,changed:false,n:3,taps:0,fl:null,tried:new Set([3])};
+   const u=()=>{ctrl.innerHTML='';
+    if(c14.mode==='one'){ctrl.innerHTML='<div class="row sp"><span class="stt">鏡の向き</span><output id="v14">30°</output></div><input id="r14" type="range" min="0" max="180" step="1" value="'+c14.ang+'" aria-label="鏡の向き">';$('r14').oninput=e=>{c14.ang=+e.target.value;$('v14').textContent=c14.ang+'°';if(Math.abs(c14.ang-30)>15)c14.changed=true;d14();poke();};}
+    else{ctrl.append(tabs('t14',TYPE_TABS,String(c14.n),v=>{c14.n=+v;c14.fl=null;c14.tried.add(c14.n);u();poke();}));
+     let w=document.createElement('div');w.className='row sp';w.innerHTML=c14.mode==='simple'?plan(TYPE_OF[c14.n],{cols:MC,h:42})+'<p class="stt">色つきの2本が、設計図の2つの丸</p>':'<p class="stt">矢印をタップすると、その鏡で星を映します</p>';ctrl.append(w);}
+    d14();};
+   c14.u=u;dragFn=(p,d)=>{if(c14.mode==='one'||d[0]||d[1]||c14.fl)return;let best=null,bd=50;for(let r of roots13(c14.n)){let t=sc(r.v,150),dd=Math.hypot(t[0]-p[0],t[1]-p[1]);if(dd<bd){bd=dd;best=r;}}if(best)c14.fl={a:best.v,t:0};};
+   anim=()=>{if(!c14.fl)return;c14.fl.t=Math.min(1,c14.fl.t+.016);d14();if(c14.fl.t>=1){c14.fl=null;c14.taps++;d14();flash();poke();}};u();},
+  steps:['このテーマでは、鏡を「矢印」で書きあらわす方法を見ていきます。設計図の「＞」の意味も、ここでわかります。','鏡が1枚あります。この鏡に、直角に突き刺さる矢印を描きました。表向きと裏向きに、1本ずつ。','つまみで、鏡の向きを変えてみてください。',{wait:()=>c14.changed},'矢印は、いつも鏡と直角。だから矢印を見れば、鏡がどちらを向いているかがわかります。','矢印は、鏡の「名札」のようなものです。',{term:'root'},()=>{c14.mode='star';c14.u();},'では、パート①の60°の万華鏡に戻ります。','本物の鏡は2枚。でもその2枚が映り合って、万華鏡の中には、鏡の像がもう1枚できています。線が3本見えるのは、そのためです。','その3枚すべてに名札の矢印をつけると、6本の矢印が、星のように並びます。','矢印を1本タップしてみてください。その矢印の鏡に、星全体を映してみます。',{wait:()=>c14.taps>=1},'矢印たちが入れ替わっただけで、星の形はそのままです。','この矢印の星は、万華鏡のどの鏡に映しても崩れません。','B₂とG₂の万華鏡でも、矢印の星をつくれます。ボタンで切りかえてみてください。',{wait:()=>c14.tried.size>=3},'B₂とG₂の星には、長い矢印と短い矢印がまざっています。',()=>{c14.mode='simple';c14.u();},'ここで、設計図の正体です。','設計図の2つの丸は、この星の中から選んだ、となりあう2本の矢印のことでした。色のついた2本です。','A₂では、2本は同じ長さ。B₂とG₂では、長さが違います。','長さの違う2本を設計図に書くときは、二重線や三重線に「＞」をつけます。とがった先が、短い矢印のほうです。','これで、設計図の記号はすべてそろいました。丸は鏡、線は角度、＞は矢印の長さ、数字は点の置き場所です。',{html:endHTML}]},
+ {t:'型の家族と、E₈',en:'Families & E₈',id:'T5',p:2,end:true,enter(){c15={mode:'intro',fam:'A',n:2,adds:0,famTried:new Set(['A']),ex:'E8',exTried:new Set(),t:0,found:false};
+   const u=()=>{ctrl.innerHTML='';
+    if(c15.mode==='intro'){L.innerHTML=kaleido(PI/3,{clean:true});}
+    else if(c15.mode==='g2'){let w=document.createElement('div');w.className='row sp';w.innerHTML=plan('G2',{cols:MC,h:44})+'<p class="stt">鏡2枚・30°<br>像は12個</p>';ctrl.append(w);L.innerHTML=kaleido(PI/6,{clean:true});}
+    else if(c15.mode==='fam'){ctrl.append(tabs('t15',[['A','A家'],['B','B家'],['C','C家'],['D','D家']],c15.fam,v=>{c15.fam=v;c15.n=v==='D'?4:v==='A'?2:3;c15.famTried.add(v);u();poke();}));
+     let w=document.createElement('div');w.className='row sp';w.innerHTML=`<p class="stt">鏡 <b>${c15.n}</b> 枚</p><button class="c" id="b15">鏡を1枚足す</button>`;ctrl.append(w);
+     $('b15').onclick=()=>{let lo=c15.fam==='D'?4:c15.fam==='A'?2:3;c15.n=c15.n>=8?lo:c15.n+1;c15.adds++;u();poke();};L.innerHTML=bigPlan(c15.fam+c15.n);}
+    else if(c15.mode==='ex'){ctrl.append(tabs('t15e',['E6','E7','E8','F4','G2'].map(x=>[x,TN(x)]),c15.ex,v=>{c15.ex=v;c15.exTried.add(v);u();poke();}));let w=document.createElement('p');w.className='stt';w.innerHTML=`${TN(c15.ex)} ── 鏡 <b>${c15.ex.slice(1)}</b> 枚`;ctrl.append(w);L.innerHTML=bigPlan(c15.ex);}
+    else{ctrl.innerHTML='<div class="row sp"><span class="stt">影を見る向き</span><output id="v15">0</output></div><input id="r15" type="range" min="0" max="100" step="0.5" value="0" aria-label="影を見る向き">';
+     $('r15').oninput=e=>{let v=+e.target.value;if(v>=97){v=100;e.target.value=100;}c15.t=v/100;$('v15').textContent=Math.round(v);if(v===100&&!c15.found){c15.found=true;flash();}L.innerHTML=e8Draw(c15.t,true);poke();};L.innerHTML=e8Draw(0,true);}};
+   c15.u=u;u();},
+  steps:['このテーマでは、設計図の「家族」と、そこからはみ出した特別な設計図を見ていきます。','まず、これまでに出てきた設計図を、ふりかえっておきます。覚えていなくても大丈夫です。',{html:recapTypes},'名前の大きな文字が「家族」、小さな数字が「鏡の枚数」でした。A₂なら、A家の鏡2枚です。',()=>{c15.mode='fam';c15.u();},'では、家族ごとに見ていきます。まずはA家。丸を線1本で、一列につないでいく家族です。','「鏡を1枚足す」で、丸を増やしてみてください。',{wait:()=>c15.adds>=2},'A₂、A₃、A₄……。A家は、鏡を何枚でも増やしていけます。鏡が4枚なら4次元、8枚なら8次元の万華鏡です。','B家とC家は、列の端だけが二重線（45°）。D家は、列の端が二股に分かれる家族です。','ボタンで家族を切りかえて、見比べてみてください。',{wait:()=>c15.famTried.size>=3},'どの家族も、A家と同じように、いくらでも鏡を増やせます。','では、丸と線を好きなようにつないだら、どんな設計図でも万華鏡になるのでしょうか。','答えは、いいえ。ほとんどの設計図では、鏡どうしが映し合って、像がかぎりなく増えつづけてしまいます。それでは、ひとつの模様にまとまりません。','紋章と同じ四つの角度（線なし〜3本）で組むかぎり、像の数がちゃんと決まる設計図は、A・B・C・Dの4つの家族と、どの家族にも入らない、たった5つだけです。',()=>{c15.mode='ex';c15.exTried=new Set(['E8']);c15.u();},'その5つが、E₆・E₇・E₈・F₄・G₂。ボタンで見てみてください。',{wait:()=>c15.exTried.size>=3},{term:'reigai'},()=>{c15.mode='g2';c15.u();},'このうちG₂は、パート①で一度見ています。鏡2枚を30°で組んで、像が12個並ぶ、この万華鏡です。三重線は、30°のしるしでした。','鏡2枚の設計図は、線なし・1本・2本・3本の4通りしかありません。そのうち、3本のG₂だけが、どの家族にも入らない特別な型なのです。','いっぽう、いちばん大きな特別型が、鏡8枚のE₈。8次元の万華鏡です。',()=>{c15.mode='e8';c15.u();},'E₈の万華鏡の、ある特別な場所に点を置いて映すと、8次元の空間に240個の分身が生まれます。','8次元は見えないので、パート①と同じように影を写します。いまは、でたらめな向きからの影です。','つまみで、影を点線の三十角形にそろえてみてください。',{wait:()=>c15.found},'三十回対称の影。数学でいちばん有名な「紋章」と言えるかもしれません。','E₈は、8次元で球をいちばん密に詰める並べ方や、素粒子の理論の研究にも顔を出す、特別な存在です。',{html:more(['hist'],'この「周期表」がどうやって見つかったかは、コラムで')},{html:endHTML}]},
+ {t:'繰り返さない模様',en:'Quasicrystal',id:'T6',p:2,end:true,enter(){c16={n:1,tile:false,ph:0,tiled:new Set()};
+   const u=()=>{ctrl.innerHTML=`<div class="row sp"><p class="stt">線の向き <b>${c16.n}</b> つ</p><div class="row"><button class="c" id="a16">${c16.n>=5?'1つにもどす':'向きを足す'}</button><button class="c" id="t16" ${c16.n<2?'disabled':''}>${c16.tile?'線にもどす':'タイルにする'}</button></div></div>`+(c16.n===5&&c16.tile?'<div class="row sp"><span class="stt">ずらす</span></div><input id="r16" type="range" min="-100" max="100" step="1" value="'+Math.round(c16.ph*100)+'" aria-label="ずらす">':'');
+    $('a16').onclick=()=>{c16.n=c16.n>=5?1:c16.n+1;c16.tile=false;u();poke();};$('t16').onclick=()=>{if(c16.n<2)return;c16.tile=!c16.tile;if(c16.tile){c16.tiled.add(c16.n);flash();}u();poke();};
+    if($('r16'))$('r16').oninput=e=>{c16.ph=+e.target.value/100;d16();};d16();};c16.u=u;u();},
+  steps:['このテーマは、「四つの角度のわけ」の続きです。繰り返し模様には、5回の対称はありえない、という話でした。','ここでは、線を引くだけで、とても不思議な模様をつくってみます。','いま見えているのは、ノートの罫線のような、平行な線の束。同じ向きに引いた線の集まりなので、これを「向き1つ」と呼ぶことにします。','「向きを足す」を押すと、別の向きの線の束が重なります。押してみてください。',{wait:()=>c16.n>=2},'向きが2つで、方眼紙になりました。線と線の交わる点が、たくさんできています。','交わる点ひとつにつき、タイルを1枚置いていきます。「タイルにする」を押してみてください。',{wait:()=>c16.tiled.has(2)},'正方形のタイル。ふつうの繰り返し模様です。','向きを3つ、4つ、5つと増やしながら、そのたびにタイルにして見比べてみてください。',{wait:()=>c16.tiled.has(5)&&c16.tiled.size>=3},'向きが3つだと、立方体を積み重ねたような模様。これも、同じ並びが繰り返されます。','向きが4つや5つになると、不思議なことが起きます。どこまで行っても、同じ並びの繰り返しにはならないのです。','それなのに、でたらめでもありません。','5つの向きでできた模様は、「ペンローズ・タイル」と呼ばれています。星形や、十角形の花のような並びが、あちこちに現れます。','繰り返し模様には、5回の対称はありえないはずでした。繰り返しをやめると、それが可能になるのです。',{term:'junkessho'},'向き5のタイルで「ずらす」を動かすと、タイルがところどころ入れ替わります。試してみてください。','パート①の4次元の影に現れた十回対称も、この5つの向きと深い関係があります。図鑑の十回対称の紋章は、ペンローズ・タイルの遠い親戚なのです。',{html:endHTML}]}
+];
+
+/* ---------- engine ---------- */
+let chap=0,si=0,waiting=null,canNext=false,terms=[],cueT=0,done=new Set(),cur=-1,started=false,readCols=new Set();
+const KAN=['序','一','二','三','四','五','六','七','八','九','十'];
+/* progress: kept in this browser and, when available, in the viewer's own cloud storage */
+const OLDIDS=['pro','mirror','kaleido','design','design','weyl','orbit','solid','dim4','shadow','sigil','T1','T2','T3','T4','T5','T6'];
+const idOf=c=>CH[c]?CH[c].id:null;let localTs=0;
+function state(){return {d:[...done].map(idOf).filter(Boolean),c:cur>=0?idOf(cur):null,t:terms.slice(),r:[...readCols],b:ret>=0?idOf(ret):null,ts:Date.now()};}
+function applyState(v,prefer){if(!v)return;(v.d||[]).forEach(id=>{let c=cidx(id);if(c>=0)done.add(c);});(v.t||[]).forEach(k=>{if(TERMS[k]&&!terms.includes(k))terms.push(k);});(v.r||[]).forEach(k=>{if(COLS.some(c=>c.k===k))readCols.add(k);});
+ if(prefer){let c=v.c?cidx(v.c):-1;if(c>=0)cur=c;let b=v.b?cidx(v.b):-1;ret=b;}}
+let DBD=null,dbReady=false,dbBusy=false,dbNext=null,dbT=0;
+function dbSave(st){if(!dbReady||!DBD)return;dbNext=st;clearTimeout(dbT);dbT=setTimeout(dbFlush,500);}
+function dbFlush(){if(dbBusy||!dbNext)return;let st=dbNext;dbNext=null;dbBusy=true;Promise.resolve().then(()=>DBD.set(st)).catch(()=>{}).finally(()=>{dbBusy=false;if(dbNext)dbFlush();});}
+async function dbInit(){try{const db=await window.claude?.use?.('db');const us=await window.claude?.use?.('user');if(!db||!us)return;const id=await us.id();if(!id)return;DBD=db.doc('data/users/'+id+'/progress');
+ const snap=await DBD.get();if(snap&&snap.exists){let v=snap.data();applyState(v,(v.ts||0)>localTs);$('gcount').textContent=terms.length;if(!$('home').hidden)home();}
+ dbReady=true;dbSave(state());}catch(e){}}
+const save=()=>{let st=state();try{localStorage.setItem('atlas-lab-v3',JSON.stringify(st));}catch(e){}dbSave(st);};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
+function setCue(on,delay){clearTimeout(cueT);canNext=false;cue.hidden=true;if(on)cueT=setTimeout(()=>{canNext=true;cue.hidden=false;},delay||0);}
+let hist=[],lastPlain=null;
+/* one block at a time: a plain line keeps the line before it, dimmed; cards and figures stand alone */
+function say(html,cls){let plain=!cls;if(plain)html=linkTerms(html);if(cls!=='ttl')hist.push(html);lines.innerHTML=`<div class="ln ${cls||''}">${html}</div>`;lastPlain=plain?html:null;$('ptop').hidden=cls==='ttl';pane.scrollTop=0;}
+function addTerm(k){if(!terms.includes(k)){terms.push(k);save();}$('gcount').textContent=terms.length;hist.push(termHTML(k,'g'));lines.innerHTML=termHTML(k).replace('class="term','class="ln term');lastPlain=null;$('ptop').hidden=false;pane.scrollTop=0;}
+function run(){let S=CH[chap].steps;
+ while(si<S.length){let s=S[si];
+  if(typeof s==='function'){s();si++;continue;}
+  if(s.wait){if(s.wait()){si++;continue;}waiting=s.wait;setCue(false);return;}
+  if(s.html&&!s.html()){si++;continue;}
+  si++;if(s.term)addTerm(s.term);else if(s.html)say(s.html(),'blk');else say(s);
+  if(si===S.length&&!done.has(chap)){done.add(chap);if(!CH[chap].end&&chap+1<CH.length)cur=chap+1;save();}
+  setCue(si<S.length||(!CH[chap].end&&chap<CH.length-1),600);return;}
+ if(!CH[chap].end&&chap<CH.length-1)go(chap+1);}
+function poke(){if(waiting&&waiting()){waiting=null;si++;setCue(true,700);}}
+function next(){if(!canNext)return;setCue(false);run();}
+const partOf=i=>CH[i].p||1,P2=CH.findIndex(c=>c.p===2),P1END=P2-1;
+const numOf=c=>partOf(c)===2?'テーマ'+(c-P2+1):CH[c].g?'第'+CH[c].g+'章':'';
+const secOf=c=>{let g=CH[c].g,m=CH.map((x,i)=>i).filter(i=>partOf(i)===1&&CH[i].g===g);return [m.indexOf(c)+1,m.length];};
+const open_=c=>partOf(c)===1?(c===0||done.has(c-1)||done.has(c)):done.has(P1END);
+function home(){let row=c=>`${partOf(c)===1&&CH[c].g&&secOf(c)[0]===1?`<li class="gh">第${CH[c].g}章　${CHN[CH[c].g]}</li>`:''}<li><button data-c="${c}" ${open_(c)?'':'disabled'}><span class="no">${partOf(c)===1?(CH[c].g?CH[c].g+'-'+secOf(c)[0]:'序'):numOf(c)}</span><span class="tt">${CH[c].t}</span><span class="st ${done.has(c)?'done':''}">${done.has(c)?'読了':open_(c)?'':'まだ'}</span></button></li>`;
+ $('l1').innerHTML=CH.map((_,c)=>partOf(c)===1?row(c):'').join('');$('l2').innerHTML=CH.map((_,c)=>partOf(c)===2?row(c):'').join('');$('l3').innerHTML=COLS.map((c,i)=>`<li><button data-col="${c.k}"><span class="no">コラム${i+1}</span><span class="tt">${c.t}</span><span class="st ${readCols.has(c.k)?'done':''}">${readCols.has(c.k)?'読了':''}</span></button></li>`).join('');
+ let r=$('resume'),tg=started?chap:cur<0?0:cur;if(tg>=0&&tg<CH.length&&!done.has(tg)){r.hidden=false;r.dataset.c=tg;r.innerHTML=`<small>${started?'読んでいた章にもどる':cur<0?'はじめる':'つづきから'}</small>${numOf(tg)?numOf(tg)+' · ':''}${CH[tg].t}`;}else r.hidden=true;
+ let r2=$('resume2');if(ret>=0&&!done.has(ret)&&ret!==tg){r2.hidden=false;r2.innerHTML=`<small>寄り道の前の章にもどる</small>${numOf(ret)?numOf(ret)+' · ':''}${CH[ret].t}`;}else r2.hidden=true;
+ $('home').hidden=false;$('tocbtn').hidden=true;setCue(false);}
+let cueWas=false;
+$('tocbtn').onclick=()=>$('quit').showModal();$('qno').onclick=()=>$('quit').close();$('qyes').onclick=()=>{$('quit').close();cueWas=canNext;home();};
+$('home').addEventListener('click',e=>{let b=e.target.closest('button[data-c]');if(!b||b.disabled)return;let c=+b.dataset.c;$('home').hidden=true;if(started&&c===chap&&b.id==='resume'){$('tocbtn').hidden=false;let more=si<CH[chap].steps.length||(!CH[chap].end&&chap<CH.length-1);setCue(!waiting&&more,300);return;}go(c);});
+function go(c){box.classList.add('fade');setCue(false);$('home').hidden=true;$('tocbtn').hidden=false;started=true;
+ setTimeout(()=>{chap=c;si=0;waiting=null;anim=null;dragFn=null;ctrl.onclick=null;ctrl.innerHTML='';lines.innerHTML='';hist=[];lastPlain=null;cur=c;save();
+  $('ctag').textContent=partOf(c)===1&&CH[c].g?`第${CH[c].g}章「${CHN[CH[c].g]}」 ${secOf(c)[0]}/${secOf(c)[1]}`:(numOf(c)?numOf(c)+' · ':'')+CH[c].t;svg.classList.remove('noframe');setWide(false);document.querySelector('header h1').textContent=partOf(c)===2?'鏡の奥へ':'紋章のできるまで';
+  CH[c].enter();say(partOf(c)===1&&CH[c].g?`<small>第${CH[c].g}章「${CHN[CH[c].g]}」　${secOf(c)[0]} / ${secOf(c)[1]}</small><b>${CH[c].t}</b>`:`<small>${numOf(c)?numOf(c)+' · ':''}${CH[c].en}</small><b>${CH[c].t}</b>`,'ttl');box.classList.remove('fade');setCue(true,1400);},500);}
+cue.onclick=next;pane.addEventListener('click',e=>{if(e.target.closest('button'))return;next();});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===document.body){e.preventDefault();next();}});
+
+
+/* keep the reading area roomy: shrink the picture when the controls need space */
+function fitStage(){if(matchMedia('(min-width:860px) and (min-aspect-ratio:1/1)').matches){box.style.width=box.classList.contains('wide')?'min(48vw,620px)':'';return;}
+ let H=$('app').clientHeight,c=ctrl.offsetHeight+(ctrl.innerHTML?8:0),q=$('cuebar').offsetHeight,base=Math.min(innerWidth-24,innerHeight*.42,520),room=H-c-q-210-12;if(box.classList.contains('wide')){box.style.width=Math.min(innerWidth-24,520,Math.max(190,room)*1.6)+'px';return;}box.style.width=Math.max(190,Math.min(base,room))+'px';}
+new MutationObserver(()=>requestAnimationFrame(fitStage)).observe(ctrl,{childList:true,subtree:true});addEventListener('resize',fitStage);requestAnimationFrame(fitStage);
+/* ---------- glossary ---------- */
+const gl=$('gloss');
+function openG(k){$('glist').innerHTML=TORDER.map(t=>terms.includes(t)?termHTML(t,'g'+(t===k?' hl':'')):'<div class="lock">？？？</div>').join('');gl.showModal();let h=gl.querySelector('.hl');if(h)h.scrollIntoView({block:'center'});}
+$('gbtn').onclick=()=>openG();$('hbtn').onclick=e=>{e.stopPropagation();$('hlist').innerHTML=hist.map(h=>h.startsWith('<div')?h:`<p>${h}</p>`).join('');$('hist').showModal();};$('hclose').onclick=()=>$('hist').close();$('hist').addEventListener('click',e=>{if(e.target===$('hist'))$('hist').close();});$('gclose').onclick=()=>gl.close();gl.addEventListener('click',e=>{if(e.target===gl)gl.close();});
+$('colclose').onclick=()=>{$('col').close();if(!$('home').hidden)home();};
+let pendJ=-1,ret=-1;
+function jump(c){['gloss','hist','col','pop'].forEach(i=>$(i).open&&$(i).close());if(c===chap&&$('home').hidden)return;
+ if(!open_(c)){$('note').showModal();return;}
+ if(!$('home').hidden||!started){go(c);return;}
+ pendJ=c;$('jt').textContent=`${numOf(c)?numOf(c)+'「':'「'}${CH[c].t}」へ移動しますか？`;$('jumpd').showModal();}
+$('jno').onclick=()=>$('jumpd').close();$('popclose').onclick=()=>$('pop').close();$('pop').addEventListener('click',e=>{if(e.target===$('pop'))$('pop').close();let g=e.target.closest('[data-g]');if(g){$('pop').close();openG(g.dataset.g);}});$('nok').onclick=()=>$('note').close();
+$('jyes').onclick=()=>{$('jumpd').close();if(!done.has(chap))ret=chap;save();go(pendJ);};
+$('resume2').onclick=()=>{let c=ret;ret=-1;save();go(c);};
+document.addEventListener('click',e=>{let c=e.target.closest('[data-col]');if(c){e.stopPropagation();['gloss','hist'].forEach(i=>$(i).open&&$(i).close());if(!$('col').open)openCol(c.dataset.col);else{$('col').close();openCol(c.dataset.col);}return;}let j=e.target.closest('[data-jump]');if(j){e.stopPropagation();jump(+j.dataset.jump);}},true);
+lines.addEventListener('click',e=>{let tw=e.target.closest('[data-w]');if(tw){e.stopPropagation();openPop(tw.dataset.w);return;}let b=e.target.closest('[data-g]');if(b){e.stopPropagation();openG(b.dataset.g);}let r=e.target.closest('[data-restart]');if(r){e.stopPropagation();go(0);}let q=e.target.closest('[data-toc]');if(q){e.stopPropagation();home();}let nx=e.target.closest('[data-next]');if(nx){e.stopPropagation();go(chap+1);}});
+
+/* ---------- boot ---------- */
+const boot=d=>{try{let v=JSON.parse(localStorage.getItem('atlas-lab-v3')||'null');
+  if(!v){let o=JSON.parse(localStorage.getItem('atlas-lab-v2')||'null');if(o)v={d:(o.d||[]).map(i=>OLDIDS[i]).filter(Boolean),c:Number.isInteger(o.c)?OLDIDS[o.c]:null,t:o.t||[],r:o.r||[],b:Number.isInteger(o.b)?OLDIDS[o.b]:null,ts:0};}
+  if(v){applyState(v,true);localTs=v.ts||0;}}catch(e){}
+ if(d&&d.ts)applyState(d,d.ts>localTs);
+ $('gcount').textContent=terms.length;L.innerHTML='';box.classList.add('fade');home();dbInit();};
+window.claude?.hot?.snapshot?.(()=>state());
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+{const sb=$('sbar'),th=sb.firstChild,m2=$('more2');const upd=()=>{let h=pane.scrollHeight,c=pane.clientHeight,t=pane.scrollTop,ov=h>c+4;sb.classList.toggle('on',ov);let more=ov&&t+c<h-10;m2.classList.toggle('on',more);$('panew').classList.toggle('can',more);if(ov){let hh=Math.max(28,(c-16)*c/h);th.style.height=hh+'px';th.style.top=((c-16-hh)*t/Math.max(1,h-c))+'px';}};
+ pane.addEventListener('scroll',upd,{passive:true});new ResizeObserver(upd).observe(pane);new MutationObserver(()=>requestAnimationFrame(upd)).observe(lines,{childList:true,subtree:true});}
+}
+</script>
+</body>
+</html>
