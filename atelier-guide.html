@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>紋章のできるまで</title>
+<title>紋章ができるまで</title>
 <meta name="claude:search" content="鏡と万華鏡から始めて、紋章の数学をひとつずつ体験していく対話型の解説ページ。鏡を動かす、角度を変える、立体を回す、影の向きを合わせるといった操作をしながら、ディンキン図形・ワイル群・軌道・多面体・コクセター平面などの言葉を平易な説明とともに知っていく。夜空のような暗い地に金色の線で描かれ、タップで一歩ずつ進む。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;600&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap">
@@ -29,7 +29,7 @@ header h1{margin:0;font:600 15px/1 var(--serif);letter-spacing:.08em;color:var(-
 #dots button:disabled{cursor:default;opacity:.5}
 #gbtn,.hb{border:1px solid #4a4334;background:transparent;border-radius:999px;padding:0 13px;min-height:36px;font-size:13px;color:var(--au2);white-space:nowrap}
 </style>
-<header><a id="backApp" class="hb" href="next.html" hidden aria-label="図鑑へ戻る" style="text-decoration:none;padding:0 12px;margin-right:8px">←</a><h1>紋章のできるまで</h1><span style="flex:1"></span><button id="tocbtn" class="hb" hidden>中断する</button><button id="gbtn" aria-haspopup="dialog">用語帳 <span id="gcount">0</span></button></header>
+<header><a id="backApp" class="hb" href="next.html" hidden aria-label="図鑑へ戻る" style="text-decoration:none;padding:0 12px;margin-right:8px">←</a><h1>紋章ができるまで</h1><span style="flex:1"></span><button id="tocbtn" class="hb" hidden>中断する</button><button id="gbtn" aria-haspopup="dialog">用語帳 <span id="gcount">0</span></button></header>
 
 <style>
 #app{height:calc(100dvh - 52px - env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center}
@@ -87,7 +87,7 @@ header h1{margin:0;font:600 15px/1 var(--serif);letter-spacing:.08em;color:var(-
 .legend p{margin:0;font-size:15px;line-height:1.7}
 .legend b{display:block;color:var(--au);font-size:13px}
 </style>
-<section id="home" hidden aria-labelledby="htitle2"><div class="in"><h2 id="htitle2">目次</h2><p class="lead">読んだところは記録されます。いつでもここから続きを読めます。</p><button id="resume" hidden></button><button id="resume2" hidden></button><h3>パート①　紋章のできるまで</h3><ol id="l1"></ol><h3>パート②　鏡の奥へ</h3><p class="lead">パート①を読み終えると開きます。どのテーマからでも読めますが、上から順がおすすめです。</p><ol id="l2"></ol><h3>読みもの　数学の世界へ</h3><p class="lead">研究室で出てきた考え方が、数学や科学の世界でどんな意味をもつのかを読むコラムです。いつでも読めます。</p><ol id="l3"></ol></div></section>
+<section id="home" hidden aria-labelledby="htitle2"><div class="in"><h2 id="htitle2">目次</h2><p class="lead">読んだところは記録されます。いつでもここから続きを読めます。</p><button id="resume" hidden></button><button id="resume2" hidden></button><h3>パート①　紋章ができるまで</h3><ol id="l1"></ol><h3>パート②　鏡の奥へ</h3><p class="lead">パート①を読み終えると開きます。どのテーマからでも読めますが、上から順がおすすめです。</p><ol id="l2"></ol><h3>読みもの　数学の世界へ</h3><p class="lead">研究室で出てきた考え方が、数学や科学の世界でどんな意味をもつのかを読むコラムです。いつでも読めます。</p><ol id="l3"></ol></div></section>
 <main id="app">
  <div id="stagebox"><svg id="st" viewBox="-200 -200 400 400" role="img" aria-label="実験の図">
   <defs>
@@ -324,7 +324,7 @@ input[type=range]{width:100%;accent-color:var(--au);min-height:36px;margin:0}
 <script>
 {
 const $=i=>document.getElementById(i);
-if(!window.claude){const ba=$('backApp');try{const r=document.referrer&&new URL(document.referrer);if(r&&r.origin===location.origin)ba.href=r.href;}catch(e){}ba.hidden=false;}
+if(!window.claude){const ba=$('backApp');try{const r=document.referrer&&new URL(document.referrer);if(r&&r.origin===location.origin)ba.href=r.href;}catch(e){}ba.hidden=false;if(window.parent!==window)ba.onclick=e=>{e.preventDefault();save();parent.postMessage('aoGuideClose',location.origin);};}
 const svg=$('st'),L=$('L'),ctrl=$('ctrl'),lines=$('lines'),cue=$('cue'),pane=$('pane'),box=$('stagebox');
 const D=Math.PI/180,PI=Math.PI;
 const N=v=>Math.round(v*10)/10;
@@ -894,7 +894,7 @@ const CH=[
    dragFn=(p,d)=>{if(cX.on&&cX.t[1]==='3'){cX.R=m3(ry(d[0]*.012),m3(rx(-d[1]*.012),cX.R));L.innerHTML=drawType(cX.t,cX.R);}};u4();},
   steps:['第4章では、サイコロに光を当てて、壁に影を写しました。4次元の形にも、同じように光を当てて、平らな壁に影を写すことができます。','ここにあるのは、A₄の設計図（A家の、鏡4枚）から生まれる、4次元の点の群れ。120個の点があります。','いまは、でたらめな向きから影を写しています。つまみを動かして、影を点線の十角形にそろえてみてください。',{wait:()=>c8.found4},'120個の点が、36°回すたびにぴたりと重なる、十回対称の影を落としました。これも、コクセター平面に写した影です。','目には見えない4次元の形も、ちょうどいい向きから影を写せば、紙の上で眺められるのです。',()=>{cX.on=true;cX.u();},'これで、紋章に使われている設計図を、すべて読めるようになりました。全部で8つです。','ボタンで切りかえてみてください。鏡2枚は平らな模様に、鏡3枚は立体に（ガラスの面が3枚の鏡）、鏡4枚は4次元の影になります。','鏡4枚の形には、鏡を描きこんでいません。4次元の鏡は、空間をまるごと仕切る「壁」のようなもので、影の上に描くと、かえってわかりにくくなってしまうからです。鏡4枚のものは、影の写り方だけを触って楽しんでみてください。',{wait:()=>cX.all.size>=4},'C₃は、万華鏡としてはB₃とまったく同じ形。設計図の線のちがいには、別の意味が隠れています。','ちなみにアルファベットは、数学者たちが分類のときに順に振ったラベル。文字そのものに、深い意味はありません。',{html:chapEnd}]},
  {t:'紋章になる',en:'Sigil',id:'sigil',g:6,end:true,enter(){c9={layer:1};d9();},
-  steps:['さきほどの、4次元の影。じっと見ていると、ここから紋章が浮かびあがってきます。',()=>{c9.layer=2;d9();},'影の点は、中心から決まった距離をたもって、いくつもの輪をつくっています。まるで、星々のめぐる軌道のように。','紋章に宿るのは、点そのものではありません。この「輪」と、「十回の回転対称」です。',()=>{c9.layer=3;d9();},'輪に沿って、十回対称の模様が、ひとりでに咲いていきます。',()=>{c9.layer=4;d9();flash();},'そして色がにじむと──紋章が、姿をあらわしました。','鏡から紋章まで、たどってきた道です。',{html:chain},'区の紋章も、都道府県の紋章も、秘境の紋章も。どれもこの影の輪と回転対称から生まれ、その土地ならではの姿で現れます。','もっとも、この図鑑には、決まりから少しはみ出した気まぐれな紋章も、ときどきまぎれこんでいます。それもまた、図鑑にかけられた魔法のうち。','どの土地にも、その土地だけの鏡の組み方と、点の置き場所が眠っています。だから歩くたびに、ちがう紋章が目をさますのです。',{html:more(['read','hist'],'この旅の道のりが、数学の世界でどう呼ばれ、何のために生まれたのか。気になったら、コラムへ')},{html:()=>'<div class="brk"><p class="bk">パート①「紋章のできるまで」おわり</p><p>おつかれさまでした。記録は自動で保存されています。目次に、パート②「鏡の奥へ」が開きました。</p><div class="endb"><button class="c go" data-toc>目次へ</button><button class="c" data-g="">用語帳をひらく</button></div></div>'}]},
+  steps:['さきほどの、4次元の影。じっと見ていると、ここから紋章が浮かびあがってきます。',()=>{c9.layer=2;d9();},'影の点は、中心から決まった距離をたもって、いくつもの輪をつくっています。まるで、星々のめぐる軌道のように。','紋章に宿るのは、点そのものではありません。この「輪」と、「十回の回転対称」です。',()=>{c9.layer=3;d9();},'輪に沿って、十回対称の模様が、ひとりでに咲いていきます。',()=>{c9.layer=4;d9();flash();},'そして色がにじむと──紋章が、姿をあらわしました。','鏡から紋章まで、たどってきた道です。',{html:chain},'区の紋章も、都道府県の紋章も、秘境の紋章も。どれもこの影の輪と回転対称から生まれ、その土地ならではの姿で現れます。','もっとも、この図鑑には、決まりから少しはみ出した気まぐれな紋章も、ときどきまぎれこんでいます。それもまた、図鑑にかけられた魔法のうち。','どの土地にも、その土地だけの鏡の組み方と、点の置き場所が眠っています。だから歩くたびに、ちがう紋章が目をさますのです。',{html:more(['read','hist'],'この旅の道のりが、数学の世界でどう呼ばれ、何のために生まれたのか。気になったら、コラムへ')},{html:()=>'<div class="brk"><p class="bk">パート①「紋章ができるまで」おわり</p><p>おつかれさまでした。記録は自動で保存されています。目次に、パート②「鏡の奥へ」が開きました。</p><div class="endb"><button class="c go" data-toc>目次へ</button><button class="c" data-g="">用語帳をひらく</button></div></div>'}]},
  {t:'設計図を読む',en:'Reading the plan',id:'T1',p:2,end:true,enter(){c11={k:1,tapped:false,tried:new Set([1]),hl:-1,mode:'two',nm:'A2',ov:0,sp:false};
    const u=()=>{let m=c11.mode;ctrl.innerHTML='';
     if(m==='two'){let t=['A1A1','A2','B2','G2'][c11.k];if(c11.sp){let w=document.createElement('div');w.className='row sp tapn';w.innerHTML=plan(t,{cols:MC,h:44})+`<p class="stt">鏡の角度 <b>${[90,60,45,30][c11.k]}°</b></p>`;ctrl.append(w);}
@@ -1006,7 +1006,7 @@ $('tocbtn').onclick=()=>$('quit').showModal();$('qno').onclick=()=>$('quit').clo
 $('home').addEventListener('click',e=>{let b=e.target.closest('button[data-c]');if(!b||b.disabled)return;let c=+b.dataset.c;$('home').hidden=true;if(started&&c===chap&&b.id==='resume'){$('tocbtn').hidden=false;let more=si<CH[chap].steps.length||(!CH[chap].end&&chap<CH.length-1);setCue(!waiting&&more,300);return;}go(c);});
 function go(c){box.classList.add('fade');setCue(false);$('home').hidden=true;$('tocbtn').hidden=false;started=true;
  setTimeout(()=>{chap=c;si=0;waiting=null;anim=null;dragFn=null;ctrl.onclick=null;ctrl.innerHTML='';lines.innerHTML='';hist=[];lastPlain=null;cur=c;save();
-  $('ctag').textContent=partOf(c)===1&&CH[c].g?`第${CH[c].g}章「${CHN[CH[c].g]}」 ${secOf(c)[0]}/${secOf(c)[1]}`:(numOf(c)?numOf(c)+' · ':'')+CH[c].t;svg.classList.remove('noframe');setWide(false);document.querySelector('header h1').textContent=partOf(c)===2?'鏡の奥へ':'紋章のできるまで';
+  $('ctag').textContent=partOf(c)===1&&CH[c].g?`第${CH[c].g}章「${CHN[CH[c].g]}」 ${secOf(c)[0]}/${secOf(c)[1]}`:(numOf(c)?numOf(c)+' · ':'')+CH[c].t;svg.classList.remove('noframe');setWide(false);document.querySelector('header h1').textContent=partOf(c)===2?'鏡の奥へ':'紋章ができるまで';
   CH[c].enter();say(partOf(c)===1&&CH[c].g?`<small>第${CH[c].g}章「${CHN[CH[c].g]}」　${secOf(c)[0]} / ${secOf(c)[1]}</small><b>${CH[c].t}</b>`:`<small>${numOf(c)?numOf(c)+' · ':''}${CH[c].en}</small><b>${CH[c].t}</b>`,'ttl');box.classList.remove('fade');setCue(true,1400);},500);}
 cue.onclick=next;pane.addEventListener('click',e=>{if(e.target.closest('button'))return;next();});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===document.body){e.preventDefault();next();}});
@@ -1037,7 +1037,8 @@ const boot=d=>{try{let v=JSON.parse(localStorage.getItem('atlas-lab-v3')||'null'
   if(!v){let o=JSON.parse(localStorage.getItem('atlas-lab-v2')||'null');if(o)v={d:(o.d||[]).map(i=>OLDIDS[i]).filter(Boolean),c:Number.isInteger(o.c)?OLDIDS[o.c]:null,t:o.t||[],r:o.r||[],b:Number.isInteger(o.b)?OLDIDS[o.b]:null,ts:0};}
   if(v){applyState(v,true);localTs=v.ts||0;}}catch(e){}
  if(d&&d.ts)applyState(d,d.ts>localTs);
- $('gcount').textContent=terms.length;L.innerHTML='';box.classList.add('fade');home();dbInit();};
+ $('gcount').textContent=terms.length;L.innerHTML='';box.classList.add('fade');home();dbInit();
+ try{let hs=new URLSearchParams(location.hash.slice(1)),gid=hs.get('s');if(gid){let k=CH.findIndex(x=>x.id===gid);if(k>=0&&(hs.has('f')||open_(k)))go(k);}}catch(e){}};
 window.claude?.hot?.snapshot?.(()=>state());
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 {const sb=$('sbar'),th=sb.firstChild,m2=$('more2');const upd=()=>{let h=pane.scrollHeight,c=pane.clientHeight,t=pane.scrollTop,ov=h>c+4;sb.classList.toggle('on',ov);let more=ov&&t+c<h-10;m2.classList.toggle('on',more);$('panew').classList.toggle('can',more);if(ov){let hh=Math.max(28,(c-16)*c/h);th.style.height=hh+'px';th.style.top=((c-16-hh)*t/Math.max(1,h-c))+'px';}};
