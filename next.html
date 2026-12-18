@@ -6318,8 +6318,8 @@ let patternFound=new Set(),patternWarning=false;
 try{let a=JSON.parse(localStorage.getItem(patternStore)||'[]');if(Array.isArray(a))for(let k of a)if(typeof k==='string'&&/^\d{5}\|(0|\d:\d{1,2})$/.test(k))patternFound.add(k);}catch(e){}
 function persistPatterns(){try{localStorage.setItem(patternStore,JSON.stringify([...patternFound]));patternWarning=false;return true;}catch(e){patternWarning=true;return false;}}
 function recordPattern(s){let k=patternKey(s);if(!k||patternFound.has(k))return false;patternFound.add(k);persistPatterns();return true;}
-const CHIYODA_NAMES=['見開きの古書','書架','城の櫓','古地図の経緯線','測量図','印章','議事堂の窓','堀と石垣'],MINATO_NAMES=['夜景のネオン','ガラスの格子','海の等高線','ビル群','波と灯台','東京タワー','宝石のカット','光の放射'],SETAGAYA_NAMES=['四方の結晶','環状の結晶帯','重なる多角形','方形の宝飾','扇形の網','長い結晶柱','宝石と衛星','雪の枝'];
-function skeletonNames(code){return code==='13105'?BUNKYO3_NAMES:code==='13101'?CHIYODA_NAMES:code==='13103'?MINATO_NAMES:code==='13112'?SETAGAYA_NAMES:(code==='13104'||code==='13114')?REFINE_NAMES:Array.from({length:8},(_,i)=>'型'+'一二三四五六七八'[i]);}
+const CHIYODA_NAMES=['見開きの古書','書架','城の櫓','古地図の経緯線','測量図','印章','議事堂の窓','堀と石垣'],MINATO_NAMES=['夜景のネオン','ガラスの格子','海の等高線','ビル群','波と灯台','東京タワー','宝石のカット','光の放射'],SETAGAYA_NAMES=['住宅街の区画','環状の並木道','多摩川の玉石','ボロ市の露店','竹垣の網代','玉電の線路','招き猫の行列','欅の枝'],SHINJUKU_NAMES=['摩天楼の花弁','連絡通路の窓','御苑の葉影','超高層の窓格子','サーチライト','ネオンの六芒','都庁の展望','夜景の結晶群'],NAKANO_NAMES=['玩具の風車','アーケードの屋根','トランプのダイヤ','重なるおもちゃ箱','商店街のたれ幕','リボンの交差','ブリキの星','くす玉の房'];
+function skeletonNames(code){return code==='13105'?BUNKYO3_NAMES:code==='13101'?CHIYODA_NAMES:code==='13103'?MINATO_NAMES:code==='13112'?SETAGAYA_NAMES:code==='13104'?SHINJUKU_NAMES:code==='13114'?NAKANO_NAMES:Array.from({length:8},(_,i)=>'型'+'一二三四五六七八'[i]);}
 /* 反復数を「花びらの数」で見せる小さな印 */
 function foldIcon(n,sz){sz=sz||18;let r=sz/2,o='';for(let i=0;i<n;i++){let a=360*i/n;o+=`<ellipse cx="0" cy="${-r*.5}" rx="${Math.max(.9,r*Math.min(.32,1.7/n+.08))}" ry="${r*.46}" transform="rotate(${a})"/>`;}return `<svg width="${sz}" height="${sz}" viewBox="${-r} ${-r} ${sz} ${sz}" aria-hidden="true"><g fill="currentColor" opacity=".85">${o}</g><circle r="${r*.12}" fill="currentColor"/></svg>`;}
 function renderPatterns(){let byMuni=new Map();for(let k of patternFound){let [c,p]=k.split('|');if(!byMuni.has(c))byMuni.set(c,new Set());byMuni.get(c).add(p);}
@@ -6331,7 +6331,7 @@ function renderPatterns(){let byMuni=new Map();for(let k of patternFound){let [c
  for(let id of prefs){let p=PREF.find(x=>x.id===id);let codes=[...MUNI.keys()].filter(c=>c.slice(0,2)===id);let total=codes.reduce((a,c)=>a+patternTotal(c),0);
   let found=[...byMuni.entries()].filter(([c])=>c.slice(0,2)===id).reduce((a,[,v])=>a+v.size,0);
   let det=document.createElement('details');det.className='pattern-pref';
-  let body=[...byMuni.entries()].filter(([c])=>c.slice(0,2)===id).sort((a,b)=>a[0].localeCompare(b[0])).map(([c,v])=>{let tot=patternTotal(c),name=esc(MUNI.get(c)||PREF.find(p=>p.code===c)?.city||c);
+  let body=[...byMuni.entries()].filter(([c])=>c.slice(0,2)===id&&patternTotal(c)>1).sort((a,b)=>a[0].localeCompare(b[0])).map(([c,v])=>{let tot=patternTotal(c),name=esc(MUNI.get(c)||PREF.find(p=>p.code===c)?.city||c);
    if(tot===1)return `<div class="pattern-muni"><div class="pattern-muni-head"><b>${name}</b><span>1 / 1</span></div><p class="pattern-single">この市区町村の固有図案は準備中です（現在は1図案）。</p></div>`;
    let names=skeletonNames(c),cells=`<span></span>${FOLDS.map(n=>`<span class="ph" title="${n}回くり返す">${foldIcon(n,18)}</span>`).join('')}`;
    for(let t=0;t<8;t++)cells+=`<span class="pr">${esc(names[t])}</span>${FOLDS.map(n=>{let on=v.has(t+':'+n);return `<span class="pc${on?' on':''}" aria-label="${esc(names[t])} ${n}fold ${on?'収集済み':'未収集'}"></span>`;}).join('')}`;
