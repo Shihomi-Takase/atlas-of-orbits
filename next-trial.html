@@ -4154,9 +4154,11 @@ function wardCell(s){const row=Math.min(71999,Math.max(0,Math.floor((s.lat+90)/.
 // has more than 1200 distinct ratios, all within the existing validator's 100 limit.
 const WARD_WEIGHT_PAIRS=(()=>{const gcd=(a,b)=>b?gcd(b,a%b):a,arr=[];for(let b=2;b<=70;b++)for(let a=1;a<b;a++)if(gcd(a,b)===1)arr.push([a,b]);const random=rng(hash('ward-weight-pairs-v10'));for(let i=arr.length-1;i>0;i--){let j=Math.floor(random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;})();
 function wardWeights(s){const c=wardCell(s),ix=Math.round(s.lon*1e4),iy=Math.round(s.lat*1e4),stride=Math.ceil(c.lonStep*1e4)+2,x0=Math.ceil((c.centerX-c.lonStep/2)*1e4-1e-7),y0=Math.ceil((c.centerY-.00125)*1e4-1e-7),index=(iy-y0+1)*stride+(ix-x0+1),L=WARD_WEIGHT_PAIRS.length,key=(hash(s.jpCode+':weights:'+c.row+':'+c.col)+index)%L,pair=WARD_WEIGHT_PAIRS[(key+L)%L];return [...pair,...s.labels.slice(2).map((_,i)=>1+hash(s.seed+':extra-weight:'+i)%70)];}
-function wardPaletteIndex(s){const c=wardCell(s);if(s.version!==11&&s.version!==12)return hash(s.jpCode+':ward-cell:'+c.row+':'+c.col+':palette')%6;
-// Each 3×2 group of coarse cells gets all six approved palettes, with stable shuffled placement.
-const bx=Math.floor(c.col/3),by=Math.floor(c.row/2),deck=[0,1,2,3,4,5],rr=rng(hash(s.jpCode+':ward-palette-v11:'+bx+':'+by));for(let i=5;i>0;i--){const j=Math.floor(rr()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}return deck[(c.row-by*2)*3+c.col-bx*3];}
+function wardPaletteIndex(s){if(s.version!==11&&s.version!==12){const c=wardCell(s);return hash(s.jpCode+':ward-cell:'+c.row+':'+c.col+':palette')%6;}
+// v12.1: 配色は中野区と同じく地点（小数点以下4桁、東京で約9m×11m）ごとに変わる。
+// 3×2地点のまとまりごとに6配色を1回ずつ並べ替えて配るので、まとまりの中では同じ配色が隣り合わない。
+// 旧版は約280m区画ごとに1配色だったため、数百m歩いても同じ色ばかり出ていた。
+const cx=Math.round(s.lon*1e4),cy=Math.round(s.lat*1e4),bx=Math.floor(cx/3),by=Math.floor(cy/2),deck=[0,1,2,3,4,5],rr=rng(hash(s.jpCode+':ward-palette-v12-fine:'+bx+':'+by));for(let i=5;i>0;i--){const j=Math.floor(rr()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}return deck[(cy-by*2)*3+cx-bx*3];}
 // v11: preserve the 40-pair shuffled blocks used in the existing three wards.
 // Two parity decks prevent edge-adjacent coordinates from sharing a skeleton even across blocks.
 function wardLocalPair(s){
