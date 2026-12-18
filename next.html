@@ -387,7 +387,8 @@ html body .v2c{transition:transform .2s}
 .guide .play-list dt em{font:10px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#7d7462}
 .guide .play-list dd{margin:6px 0 0 30px;padding-left:12px;border-left:1px solid #d9b36f40;color:#cfc8ba;font-size:14px;line-height:1.85}
 .guide .lead-q{margin:26px 0 4px;font:11px ui-monospace,monospace;letter-spacing:.14em;color:#8a7a5c}
-.guide .aside{margin:22px 0 6px;padding:10px 12px;border:1px dashed #d9b36f40;border-radius:6px;font-size:13px}
+.guide .aside{margin:30px 0 8px;padding:0 6px;text-align:center;font:14px/1.9 var(--serif);color:#d8c9a6}
+.guide .aside::before{content:'✦';display:block;margin:0 auto 10px;width:100%;font:normal 11px/1 var(--serif);color:#d9b36f;background:linear-gradient(90deg,transparent 12%,#d9b36f55 38%,transparent 44%,transparent 56%,#d9b36f55 62%,transparent 88%) center/100% 1px no-repeat}
 
 
 /* trial16: atelier */
@@ -418,12 +419,14 @@ html body .v2c{transition:transform .2s}
 .anat-note{margin:12px 0 0;color:#7f7663;font-size:11.5px;line-height:1.6}
 #notesList,#guideList{display:grid;gap:8px}
 /* 紋章が3つ集まると、図鑑のしるしが「？」へ誘う（言葉なし） */
-#helpSpirit{position:fixed;z-index:9000;width:46px;height:46px;pointer-events:auto;opacity:0;transform:scale(.6);transition:opacity 1.2s ease,transform 1.2s cubic-bezier(.2,.8,.2,1),left 1.4s cubic-bezier(.4,0,.2,1),top 1.4s cubic-bezier(.4,0,.2,1);cursor:pointer;filter:drop-shadow(0 0 8px #d9b36f99)}
+#helpSpirit{position:fixed;z-index:9000;width:46px;height:46px;pointer-events:auto;opacity:0;transform:scale(.6);transition:opacity 1.2s ease,transform 1.2s cubic-bezier(.2,.8,.2,1),left 1.4s cubic-bezier(.4,0,.2,1),top 1.4s cubic-bezier(.4,0,.2,1);cursor:pointer;filter:drop-shadow(0 0 6px #f3dcaa) drop-shadow(0 0 14px #d9b36fcc)}
+#helpSpirit::before{content:'';position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,#f3dcaa66 0%,#d9b36f33 40%,transparent 70%);animation:hsGlow 2.8s ease-in-out infinite;pointer-events:none}
+@keyframes hsGlow{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.12)}}
 #helpSpirit.on{opacity:1;transform:scale(1)}
-#helpSpirit svg{width:100%;height:100%;fill:none;stroke:#e5c58e;stroke-width:1.1;animation:hsFloat 3.2s ease-in-out infinite}
-#helpSpirit .gm-eye{fill:#f3dcaa;stroke:none;animation:hsBlink 4.6s ease-in-out infinite;transform-origin:20px 20px}
+#helpSpirit svg{position:relative;width:100%;height:100%;fill:none;stroke:#f6e2b4;stroke-width:1.3;animation:hsFloat 3.2s ease-in-out infinite}
+#helpSpirit .gm-eye{fill:#f3dcaa;stroke:none;animation:hsBlink 2.2s ease-in-out infinite;transform-origin:20px 20px}
 @keyframes hsFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(8deg)}}
-@keyframes hsBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes hsBlink{0%,86%,100%{transform:scaleY(1)}91%{transform:scaleY(.1)}}
 #help.spirit-call{position:relative;box-shadow:0 0 0 1px #d9b36f,0 0 16px #d9b36f88}
 #help.spirit-call::before,#help.spirit-call::after{content:'';position:absolute;inset:-2px;border:1px solid #d9b36f;border-radius:inherit;animation:hsRing 2.2s ease-out infinite;pointer-events:none}
 #help.spirit-call::after{animation-delay:1.1s}
