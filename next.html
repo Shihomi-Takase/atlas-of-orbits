@@ -731,7 +731,7 @@ const rareData=[['Aegis Array','機械型','Obsidian Alloy','#090909','#f5f0e7',
 function wardSkel(s){try{if(!isJP(s)||!s.jpCode||patternTotal(s.jpCode)<=1)return null;let k=patternKey(s);if(!k)return null;let t=+k.split('|')[1].split(':')[0];let nm=skeletonNames(s.jpCode)[t];return nm?[MUNI.get(s.jpCode)||'',nm]:null;}catch(e){return null;}}
 function familyNameOf(s){if(crabSpot(s))return '銀座の蟹';let w=wardSkel(s);if(w)return w[0];if(s.version===12)return s.jpCode==='13103'?'港区':'千代田区';if(isJP(s))return jpPref(s.jpCode).name;let k=rareKind(s);return k<0?families[family(s)]:rareData[k][0];}
 function familyJPOf(s){if(crabSpot(s))return '隠し紋章';let w=wardSkel(s);if(w)return w[1];if(s.version===12)return '東京都';if(isJP(s))return JP_ARCH[+s.jpCode.slice(0,2)-1][0];let k=rareKind(s);return k<0?familyJP[family(s)]:rareData[k][1];}
-function palette(s){let k=rareKind(s),[name,bg,main,sub,accent]=s.version===12?wardPal[s.jpCode][wardPaletteIndex(s)]:s.version===8?refinementPalette(s,s.jpCode):s.version===13?nakanoPopPalette(s):s.version===14?bunkyoPalette(s):s.version===6?palData[municipalProfile(jpPref(s.jpCode),s.jpCode).palette]:k<0?palData[hash((regional(s)?regionSeed(s):s.seed)+':palette:v3')%8]:rareData[k].slice(2);return {name,bg,main,sub,accent,roots:[main,sub,accent]};}
+function palette(s){if(crabSpot(s)){let c=crabPalette(s);return {name:c.name,bg:c.bg,main:c.main,sub:c.sub,accent:c.accent,roots:[c.main,c.sub,c.accent]};}let k=rareKind(s),[name,bg,main,sub,accent]=s.version===12?wardPal[s.jpCode][wardPaletteIndex(s)]:s.version===8?refinementPalette(s,s.jpCode):s.version===13?nakanoPopPalette(s):s.version===14?bunkyoPalette(s):s.version===6?palData[municipalProfile(jpPref(s.jpCode),s.jpCode).palette]:k<0?palData[hash((regional(s)?regionSeed(s):s.seed)+':palette:v3')%8]:rareData[k].slice(2);return {name,bg,main,sub,accent,roots:[main,sub,accent]};}
 function order(s){let h=coxeterNumbers[s.type];return h%2?2*h:h;}
 function mathematicalModel(s){let roots=makeType(s.type),w=weight(roots,s.labels),focus=w;for(let i of s.word)focus=refl(focus,roots[i]);let o=orbit(w,roots,s.active);let b=s.proj===0?COX[s.type]:basis(roots,hash(s.seed+':view:'+s.proj));let proj=v=>[dot(v,b[0]),dot(v,b[1])];let points=o.points.map(proj),f=proj(focus),m=Math.max(1e-9,...points.map(norm),norm(f));return {...o,roots,p:points.map(v=>scale(v,1/m)),f:scale(f,1/m)};}
 function shellsFor(s){let roots=makeType(s.type),w=weight(roots,s.labels),o=orbit(w,roots,seq(roots.length)),b=COX[s.type],raw=o.points.map(v=>b.map(u=>dot(u,v))),max=Math.max(...raw.map(norm),1e-9),p=raw.flatMap(v=>[scale(v,1/max),scale(v,-1/max)]),N=order(s),ang=TAU/N,cl=new Map();for(let [x,y] of p){let r=Math.hypot(x,y);if(r<1e-6)continue;let a=((Math.atan2(y,x)%ang)+ang)%ang;if(a>ang-1e-6||a<1e-6)a=0;let k=Math.round(r*1e5)+','+Math.round(a*1e5);cl.set(k,[r,a]);}let all=[...cl.values()].sort((a,b)=>a[0]-b[0]||a[1]-b[1]),n=Math.min(4,all.length);let selected=Array.from({length:n},(_,i)=>all[Math.round(i*(all.length-1)/Math.max(1,n-1))]);return {N,ang,selected,all,p,raw,count:o.points.length};}
@@ -6229,46 +6229,87 @@ function newOrnament(s,p,f,v,N,sh){
  return [E,R];
 }
 
-/* ===== 隠し紋章：銀座の蟹（2026-12-19） ===== */
-const CRAB_SPOT={lat:35.67011,lon:139.75955,r:200};
+/* ===== 隠し紋章：銀座の蟹 v2（2026-12-19）=====
+   銀座8丁目の狭い範囲だけで現れる。地点ごとの緯度経度（seed）から、
+   ルート系の型・重み → 鏡映群の軌道 → 甲羅の文様・配置の回転数・配色・姿勢が決まる。 */
+var CRAB_SPOT={lat:35.67011,lon:139.75955,r:200};
 function crabSpot(s){try{if(!s||!Number.isFinite(s.lat)||!Number.isFinite(s.lon))return false;let R=6371000,toR=Math.PI/180,dy=(s.lat-CRAB_SPOT.lat)*toR*R,dx=(s.lon-CRAB_SPOT.lon)*toR*R*Math.cos(CRAB_SPOT.lat*toR);return Math.hypot(dx,dy)<=CRAB_SPOT.r;}catch(e){return false;}}
+var CRAB_PAL=[
+ // [名前, 地, 主線, 副線, 差し色, 地の明るみ]
+ ['Coral Lantern','#150c11','#ff9d70','#c4574b','#f7d48e','#3a1a1c'],
+ ['Pearl Tide','#0b1524','#f6ebdd','#6fa8c6','#ff9071','#17304a'],
+ ['Ember Gilt','#180e09','#f3c46c','#d9653f','#fff1d0','#3d2412'],
+ ['Abyss Rose','#110e23','#ffb7a4','#8d82dc','#ffdcab','#2a2250'],
+ ['Kelp Flame','#09191a','#ff8d5f','#4fae9f','#f4dea2','#123a38'],
+ ['Frost Claw','#0f131c','#ffd8c6','#e3684f','#a3d6ea','#232c40']
+];
+function crabSeed(s){return hash((s.seed>>>0)+':ginza-crab');}
+function crabPalette(s){let p=CRAB_PAL[crabSeed(s)%CRAB_PAL.length];return {name:p[0],bg:p[1],main:p[2],sub:p[3],accent:p[4],glow:p[5]};}
+function crabModel(s){let r=rng(crabSeed(s)),type=types[Math.floor(r()*types.length)],n=+type[1],labels=seq(n).map(()=>1+Math.floor(r()*3));if(n>=3&&r()<.35)labels[Math.floor(r()*n)]=0;let t={...s,type,labels,active:seq(n),word:[],proj:0,shear:0,mode:0};let m=mathematicalModel(t),sh=shellsFor(t);return {m,sh,N:order(t),type};}
 function crabArtwork(s){
-  const bg='#0d1626',shell='#ff8457',deep='#d9583a',gold='#f0c97a',sea='#78b4cf',f=n=>n.toFixed(2);
-  let E=[];const P=(d,c,o=.92,w=1.6,fill='none')=>E.push(`<path d="${d}" stroke="${c}" stroke-width="${w}" opacity="${o}" fill="${fill}"/>`);
-  const C=(x,y,r,c,o=.8,w=1.2,fill='none')=>E.push(`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" stroke="${c}" stroke-width="${w}" opacity="${o}" fill="${fill}"/>`);
-  // 外輪：二重の円と、潮の満ち引きのような波の輪
-  C(0,0,214,sea,.35,1);C(0,0,203,gold,.55,1.1);
-  let w='';for(let i=0;i<=96;i++){let a=i/96*Math.PI*2,r=186+5*Math.sin(a*16);w+=(i?' L':'M')+f(r*Math.cos(a))+' '+f(r*Math.sin(a));}P(w+' Z',sea,.55,1);
-  const mini=`<ellipse rx="5" ry="3.6" fill="${gold}" stroke="none"/><path d="M-3.5 -2.5 L-6 -6 M-6 -6 L-8 -7.5 M-6 -6 L-5 -8.5 M3.5 -2.5 L6 -6 M6 -6 L8 -7.5 M6 -6 L5 -8.5 M-4.5 0 L-8.5 -1 M-4.5 1.5 L-8.5 2.5 M-4 3 L-7.5 5 M4.5 0 L8.5 -1 M4.5 1.5 L8.5 2.5 M4 3 L7.5 5" stroke="${gold}" stroke-width="1.1"/>`;
-  for(let i=0;i<16;i++){let a=(i+.5)/16*Math.PI*2;E.push(`<g transform="translate(${f(196*Math.cos(a))} ${f(196*Math.sin(a))}) rotate(${f(a*180/Math.PI+90)}) scale(1.15)" opacity=".95">${mini}</g>`);}
-  // 泡
-  [[-22,-150,5],[-8,-168,3.2],[10,-182,2.2],[28,-156,3.6],[18,-140,2]].forEach(([x,y,r])=>C(x,y,r,sea,.7,1));
-  const k0=E.length;
-  // 左右対称に描く（x→-x の鏡映）
-  const side=(m)=>{const X=x=>f(m*x);
-    // 脚 4対：甲羅の縁から、関節で折れて下へ
-    for(let i=0;i<4;i++){let y0=-4+i*13,kx=96+i*4,ky=-18+i*20,tx=122+i*2,ty=22+i*26;
-      P(`M${X(54-i*3)} ${f(y0)} L${X(kx)} ${f(ky)} L${X(tx)} ${f(ty)}`,shell,.9,3.2);
-      C(m*kx,ky,2.4,gold,.95,0,gold);}
-    // 腕
-    P(`M${X(46)} ${f(-30)} L${X(78)} ${f(-58)} L${X(84)} ${f(-92)}`,shell,.95,3.6);C(m*78,-58,2.6,gold,.95,0,gold);
-    // はさみ（大きい指と小さい指）
-    P(`M${X(74)} ${f(-96)} C${X(56)} ${f(-112)} ${X(58)} ${f(-150)} ${X(86)} ${f(-166)} C${X(80)} ${f(-146)} ${X(82)} ${f(-126)} ${X(90)} ${f(-112)} Z`,shell,.95,2,deep);
-    P(`M${X(92)} ${f(-98)} C${X(116)} ${f(-108)} ${X(120)} ${f(-140)} ${X(100)} ${f(-160)} C${X(102)} ${f(-138)} ${X(98)} ${f(-120)} ${X(88)} ${f(-108)} Z`,shell,.95,2,deep);
+  const f=n=>(+n).toFixed(2),P=crabPalette(s),{bg,main,sub,accent:ac,glow}=P,r=rng(crabSeed(s)^0x9e3779b9),id='cb'+(crabSeed(s)%1e8);
+  const {m,sh,N}=crabModel(s),q=sh.p,E=[];
+  const line=(d,c,w,o=1,fill='none')=>`<path d="${d}" stroke="${c}" stroke-width="${f(w)}" opacity="${o}" fill="${fill}"/>`;
+  const circ=(x,y,rr,c,w,o=1,fill='none')=>`<circle cx="${f(x)}" cy="${f(y)}" r="${f(rr)}" stroke="${c}" stroke-width="${f(w)}" opacity="${o}" fill="${fill}"/>`;
+  // ---- 軌道の文様（地点の数学モデルそのもの）----
+  function orbitWeb(R,sx,sy,c1,c2,w,o1,o2){ // 地点の軌道を Coxeter 平面に射影した点を、半径ごとの多角形でつなぐ（N 回対称のロゼット）
+    let g=new Map();for(let [x,y] of q){let rr=Math.hypot(x,y);if(rr<1e-6)continue;let k=Math.round(rr*1e3);if(!g.has(k))g.set(k,[]);let a=Math.atan2(y,x),L=g.get(k);if(!L.some(t=>Math.abs(Math.atan2(Math.sin(t-a),Math.cos(t-a)))<1e-4))L.push(a);}
+    let keys=[...g.keys()].sort((a,b)=>a-b);if(keys.length>4)keys=[0,1,2,3].map(i=>keys[Math.round(i*(keys.length-1)/3)]);let out='';
+    keys.forEach((key,k)=>{let rr=key/1e3,ps=g.get(key).sort((x,y)=>x-y),L=ps.length,skip=k%2&&L>5?2:1,d='',pt=a=>[R*rr*Math.cos(a)*sx,R*rr*Math.sin(a)*sy];
+      if(L<2)return;for(let i=0;i<L;i++){let p0=pt(ps[i]),p1=pt(ps[(i+skip)%L]);d+=`M${f(p0[0])} ${f(p0[1])}L${f(p1[0])} ${f(p1[1])}`;}
+      let last=k===keys.length-1;out+=line(d,last?c2:c1,w,last?o2:o1);});
+    return out;}
+  // ---- 蟹（局所座標：甲羅の半幅 ≒ 50、前方が -y）----
+  const pose=r(),spread=r(),shellK=5+Math.floor(r()*4),tw=r();
+  function seg(a,b,w0,w1){let dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;return `M${f(a[0]+nx*w0)} ${f(a[1]+ny*w0)}L${f(b[0]+nx*w1)} ${f(b[1]+ny*w1)}Q${f(b[0]+dx/L*w1*1.2)} ${f(b[1]+dy/L*w1*1.2)} ${f(b[0]-nx*w1)} ${f(b[1]-ny*w1)}L${f(a[0]-nx*w0)} ${f(a[1]-ny*w0)}Z`;}
+  const go=(p,deg,L)=>[p[0]+L*Math.cos(deg*Math.PI/180),p[1]+L*Math.sin(deg*Math.PI/180)];
+  function crab(cx,cy,rot,sc,detail){
+    const lw=1.15/sc,R=[];
+    // 脚4対
+    for(let i=0;i<4;i++){let a=[44-i*2,-8+i*11],b=go(a,-30+i*20+spread*10,28+i*2),c=go(b,18+i*20+spread*12,30-i*1.5),d=go(c,62+i*14+tw*10,18);
+      R.push(line(seg(a,b,4.2,3.4),main,lw,.95,bg),line(seg(b,c,3.4,2.4),main,lw,.95,bg),line(seg(c,d,2.4,.6),main,lw,.95,bg));
+      if(detail)R.push(circ(...b,1.6,ac,0,1,ac),circ(...c,1.3,ac,0,1,ac));}
+    // 腕とはさみ
+    let sho=[34,-24],el=go(sho,-18-pose*12,30),wr=go(el,-68-pose*12,24),dir=-92-pose*18+tw*8;
+    R.push(line(seg(sho,el,5,4.2),main,lw,1,bg),line(seg(el,wr,4.2,5.2),main,lw,1,bg));
+    if(detail)R.push(circ(...el,1.8,ac,0,1,ac));
+    let open=9+pose*7;
+    R.push(`<g transform="translate(${f(wr[0])} ${f(wr[1])}) rotate(${f(dir)}) scale(1.18)">`+
+      line('M-2 -9C8 -15 22 -14 27 -6L27 7C22 13 8 14 -2 9C-6 4 -6 -4 -2 -9Z',main,lw,1,`url(#${id}c)`)+
+      line(`M25 -6C34 -13 46 -12 51 ${f(-3-open*.2)}C44 ${f(-6-open*.1)} 35 -5 27 -1Z`,main,lw,1,bg)+
+      line(`M27 6C35 ${f(6+open*.2)} 43 ${f(4+open*.3)} 48 ${f(1+open*.3)}C44 ${f(9+open*.3)} 35 12 25 9Z`,main,lw,1,bg)+
+      (detail?line('M2 0C9 -3 17 -3 23 0',ac,lw*.8,.8)+circ(8,-6,1,ac,0,.9,ac)+circ(15,-7,1,ac,0,.9,ac)+circ(12,6,1,ac,0,.9,ac):'')+`</g>`);
     // 目
-    P(`M${X(14)} ${f(-46)} L${X(20)} ${f(-66)}`,shell,.95,2.4);C(m*20,-69,4,gold,1,1.4,bg);C(m*20,-69,1.6,gold,1,0,gold);
-  };
-  side(1);side(-1);
-  // 甲羅
-  P('M-60 4 C-64 -30 -32 -50 0 -50 C32 -50 64 -30 60 4 C56 34 30 48 0 48 C-30 48 -56 34 -60 4 Z',shell,1,2.4,deep);
-  P('M-44 2 C-46 -22 -24 -36 0 -36 C24 -36 46 -22 44 2 C40 24 22 34 0 34 C-22 34 -40 24 -44 2 Z',gold,.7,1.1);
-  // 甲羅の文様：小さな八芒の星
-  let st='';for(let i=0;i<16;i++){let a=i/16*Math.PI*2-Math.PI/2,r=i%2?7:17;st+=(i?' L':'M')+f(r*Math.cos(a))+' '+f(-2+r*Math.sin(a));}P(st+' Z',gold,.95,1.2);
-  C(0,-2,2.4,gold,1,0,gold);
-  // 口元の小さな弧（にっこり）
-  P('M-10 22 Q0 29 10 22',gold,.8,1.3);
-  E.splice(k0,E.length-k0,`<g transform="translate(0 14) scale(1.12)">${E.slice(k0).join('')}</g>`);
-  return {out:`<rect width="480" height="480" fill="${bg}"/><g transform="translate(240 240) rotate(0.000)" fill="none" stroke-linecap="round" stroke-linejoin="round">${E.join('')}</g>`,count:8,seal:true,N:order(s),decorativeN:2};
+    R.push(line(`M8 -34L11 -48`,main,lw*1.4,1),circ(11,-50.5,3.2,main,lw,1,bg),circ(11,-50.5,1.2,ac,0,1,ac));
+    const half=R.join('');
+    // 甲羅（棘つきの縁）
+    let shell='M-50 -4C-47 -28 -25 -38 0 -38C25 -38 47 -28 50 -4C51 12 33 31 0 34C-33 31 -51 12 -50 -4Z';
+    let teeth='';for(let side of [1,-1])for(let k=0;k<4;k++){let t=.18+k*.2,ang=(-170+t*150)*Math.PI/180,x=Math.cos(ang)*50,y=Math.sin(ang)*36-2;if(side<0)x=-x;else x=-x;let ox=x*1.1,oy=y*1.1-2;teeth+=`M${f(x*.98)} ${f(y*.98)}L${f(ox)} ${f(oy)}`;}
+    let inner='';
+    if(detail){inner=`<g transform="translate(0 -2)">${orbitWeb(25,1.25,.95,sub,ac,lw*.8,.75,.95)}</g>`+line('M-36 -4C-34 -20 -18 -27 0 -27C18 -27 34 -20 36 -4C36 10 22 22 0 24C-22 22 -36 10 -36 -4Z',ac,lw*.7,.45);}
+    else{let st='';for(let i=0;i<shellK*2;i++){let a=i/(shellK*2)*TAU-Math.PI/2,rr=i%2?7:16;st+=(i?'L':'M')+f(rr*Math.cos(a))+' '+f(-2+rr*Math.sin(a));}inner=line(st+'Z',ac,lw,.95);}
+    return `<g transform="translate(${f(cx)} ${f(cy)}) rotate(${f(rot)}) scale(${f(sc)})">${half}<g transform="scale(-1 1)">${half}</g>`+
+      line(teeth,main,lw*1.3,1)+line(shell,main,lw*1.4,1,`url(#${id}s)`)+inner+line('M-14 20Q0 27 14 20',ac,lw*.9,.6)+`</g>`;
+  }
+  // ---- 背景と外輪 ----
+  const kind=crabSeed(s)%3,n=N<=6?N:N/2;
+  E.push(circ(0,0,214,sub,.8,.45),circ(0,0,206,main,1.1,.75),circ(0,0,201,main,.6,.35));
+  // ほたて貝のような波の外輪（地点の回転数で決まる）
+  {let M=n*4,d='';for(let i=0;i<M;i++){let a0=i/M*TAU,a1=(i+1)/M*TAU,p0=[188*Math.cos(a0),188*Math.sin(a0)],p1=[188*Math.cos(a1),188*Math.sin(a1)],mid=(a0+a1)/2,c=[197*Math.cos(mid),197*Math.sin(mid)];d+=`M${f(p0[0])} ${f(p0[1])}Q${f(c[0])} ${f(c[1])} ${f(p1[0])} ${f(p1[1])}`;}E.push(line(d,sub,.9,.8));}
+  if(kind===0){ // 王冠型：中央の大きな蟹と、軌道の光輪、外輪をめぐる小さな蟹
+    E.push(`<g opacity=".55">${orbitWeb(168,1,1,sub,main,.7,.45,.7)}</g>`);
+    for(let i=0;i<n;i++){let a=i/n*TAU-Math.PI/2;E.push(crab(170*Math.cos(a)*0+176*Math.cos(a),176*Math.sin(a),a*180/Math.PI+90,.2,false));}
+    E.push(crab(0,12,0,1.55,true));
+  }else if(kind===1){ // 回廊型：蟹が輪になって外を向き、中心に軌道の花
+    E.push(circ(0,0,64,sub,.8,.6),circ(0,0,58,main,.6,.4),`<g>${orbitWeb(54,1,1,sub,ac,.9,.75,1)}</g>`,`<g transform="rotate(${f(180/N)})">${orbitWeb(32,1,1,main,sub,.8,.7,.8)}</g>`,circ(0,0,2.2,ac,0,1,ac));
+    let k=Math.max(3,Math.min(6,n));for(let i=0;i<k;i++){let a=i/k*TAU-Math.PI/2;E.push(crab(118*Math.cos(a),118*Math.sin(a),a*180/Math.PI+90,k>4?.5:.6,true));}
+  }else{ // 星座型：かに座のように、軌道の頂点が星として散り、中央に蟹
+    E.push(`<g opacity=".7">${orbitWeb(178,1,1,sub,sub,.6,.5,.7)}</g>`);
+    q.forEach(([x,y],i)=>{let a=Math.atan2(y,x),rr=Math.hypot(x,y)*178;let X=rr*Math.cos(a),Y=rr*Math.sin(a),big=i%5===0;E.push(circ(X,Y,big?2:1.1,big?ac:main,0,.9,big?ac:main));});
+    E.push(crab(0,10,0,1.45,true));
+  }
+  const defs=`<defs><radialGradient id="${id}b" cx="50%" cy="46%" r="62%"><stop offset="0" stop-color="${glow}"/><stop offset=".72" stop-color="${bg}"/></radialGradient><radialGradient id="${id}s" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="${glow}"/><stop offset="1" stop-color="${bg}"/></radialGradient><linearGradient id="${id}c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${bg}"/><stop offset="1" stop-color="${glow}"/></linearGradient></defs>`;
+  return {out:`${defs}<rect width="480" height="480" fill="${bg}"/><rect width="480" height="480" fill="url(#${id}b)"/><g transform="translate(240 240) rotate(0.000)" fill="none" stroke-linecap="round" stroke-linejoin="round">${E.join('')}</g>`,count:m.points.length,seal:true,N,decorativeN:n};
 }
 function draw(s,mini=false){
   let p=palette(s),{bg,main,sub,accent:ac}=p,f=family(s),m=mathematicalModel(s),N=order(s),ang=TAU/N,E=[],W=1.15;
