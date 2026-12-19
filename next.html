@@ -729,8 +729,8 @@ const palData=[["Ivory Gold", "#10131a", "#efe7d8", "#b7bfd0", "#d9b36f"], ["Ver
 function family(s){return hash((regional(s)?regionSeed(s):s.seed)+':family:v3')%families.length;}
 const rareData=[['Aegis Array','機械型','Obsidian Alloy','#090909','#f5f0e7','#b9b9b9','#d9ae62'],['Petaline Veil','可憐型','Opaline Lace','#171623','#fff9e5','#ccefff','#ffd6e8']];
 function wardSkel(s){try{if(!isJP(s)||!s.jpCode||patternTotal(s.jpCode)<=1)return null;let k=patternKey(s);if(!k)return null;let t=+k.split('|')[1].split(':')[0];let nm=skeletonNames(s.jpCode)[t];return nm?[MUNI.get(s.jpCode)||'',nm]:null;}catch(e){return null;}}
-function familyNameOf(s){let w=wardSkel(s);if(w)return w[0];if(s.version===12)return s.jpCode==='13103'?'港区':'千代田区';if(isJP(s))return jpPref(s.jpCode).name;let k=rareKind(s);return k<0?families[family(s)]:rareData[k][0];}
-function familyJPOf(s){let w=wardSkel(s);if(w)return w[1];if(s.version===12)return '東京都';if(isJP(s))return JP_ARCH[+s.jpCode.slice(0,2)-1][0];let k=rareKind(s);return k<0?familyJP[family(s)]:rareData[k][1];}
+function familyNameOf(s){if(crabSpot(s))return '銀座の蟹';let w=wardSkel(s);if(w)return w[0];if(s.version===12)return s.jpCode==='13103'?'港区':'千代田区';if(isJP(s))return jpPref(s.jpCode).name;let k=rareKind(s);return k<0?families[family(s)]:rareData[k][0];}
+function familyJPOf(s){if(crabSpot(s))return '隠し紋章';let w=wardSkel(s);if(w)return w[1];if(s.version===12)return '東京都';if(isJP(s))return JP_ARCH[+s.jpCode.slice(0,2)-1][0];let k=rareKind(s);return k<0?familyJP[family(s)]:rareData[k][1];}
 function palette(s){let k=rareKind(s),[name,bg,main,sub,accent]=s.version===12?wardPal[s.jpCode][wardPaletteIndex(s)]:s.version===8?refinementPalette(s,s.jpCode):s.version===13?nakanoPopPalette(s):s.version===14?bunkyoPalette(s):s.version===6?palData[municipalProfile(jpPref(s.jpCode),s.jpCode).palette]:k<0?palData[hash((regional(s)?regionSeed(s):s.seed)+':palette:v3')%8]:rareData[k].slice(2);return {name,bg,main,sub,accent,roots:[main,sub,accent]};}
 function order(s){let h=coxeterNumbers[s.type];return h%2?2*h:h;}
 function mathematicalModel(s){let roots=makeType(s.type),w=weight(roots,s.labels),focus=w;for(let i of s.word)focus=refl(focus,roots[i]);let o=orbit(w,roots,s.active);let b=s.proj===0?COX[s.type]:basis(roots,hash(s.seed+':view:'+s.proj));let proj=v=>[dot(v,b[0]),dot(v,b[1])];let points=o.points.map(proj),f=proj(focus),m=Math.max(1e-9,...points.map(norm),norm(f));return {...o,roots,p:points.map(v=>scale(v,1/m)),f:scale(f,1/m)};}
@@ -6229,6 +6229,46 @@ function newOrnament(s,p,f,v,N,sh){
  return [E,R];
 }
 
+/* ===== 隠し紋章：銀座の蟹（2026-12-19） ===== */
+const CRAB_SPOT={lat:35.67011,lon:139.75955,r:200};
+function crabSpot(s){try{if(!s||!Number.isFinite(s.lat)||!Number.isFinite(s.lon))return false;let R=6371000,toR=Math.PI/180,dy=(s.lat-CRAB_SPOT.lat)*toR*R,dx=(s.lon-CRAB_SPOT.lon)*toR*R*Math.cos(CRAB_SPOT.lat*toR);return Math.hypot(dx,dy)<=CRAB_SPOT.r;}catch(e){return false;}}
+function crabArtwork(s){
+  const bg='#0d1626',shell='#ff8457',deep='#d9583a',gold='#f0c97a',sea='#78b4cf',f=n=>n.toFixed(2);
+  let E=[];const P=(d,c,o=.92,w=1.6,fill='none')=>E.push(`<path d="${d}" stroke="${c}" stroke-width="${w}" opacity="${o}" fill="${fill}"/>`);
+  const C=(x,y,r,c,o=.8,w=1.2,fill='none')=>E.push(`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" stroke="${c}" stroke-width="${w}" opacity="${o}" fill="${fill}"/>`);
+  // 外輪：二重の円と、潮の満ち引きのような波の輪
+  C(0,0,214,sea,.35,1);C(0,0,203,gold,.55,1.1);
+  let w='';for(let i=0;i<=96;i++){let a=i/96*Math.PI*2,r=186+5*Math.sin(a*16);w+=(i?' L':'M')+f(r*Math.cos(a))+' '+f(r*Math.sin(a));}P(w+' Z',sea,.55,1);
+  for(let i=0;i<16;i++){let a=(i+.5)/16*Math.PI*2;C(196*Math.cos(a),196*Math.sin(a),1.8,gold,.9,0,gold);}
+  // 泡
+  [[-22,-150,5],[-8,-168,3.2],[10,-182,2.2],[28,-156,3.6],[18,-140,2]].forEach(([x,y,r])=>C(x,y,r,sea,.7,1));
+  const k0=E.length;
+  // 左右対称に描く（x→-x の鏡映）
+  const side=(m)=>{const X=x=>f(m*x);
+    // 脚 4対：甲羅の縁から、関節で折れて下へ
+    for(let i=0;i<4;i++){let y0=-4+i*13,kx=96+i*4,ky=-18+i*20,tx=122+i*2,ty=22+i*26;
+      P(`M${X(54-i*3)} ${f(y0)} L${X(kx)} ${f(ky)} L${X(tx)} ${f(ty)}`,shell,.9,3.2);
+      C(m*kx,ky,2.4,gold,.95,0,gold);}
+    // 腕
+    P(`M${X(46)} ${f(-30)} L${X(78)} ${f(-58)} L${X(84)} ${f(-92)}`,shell,.95,3.6);C(m*78,-58,2.6,gold,.95,0,gold);
+    // はさみ（大きい指と小さい指）
+    P(`M${X(74)} ${f(-96)} C${X(56)} ${f(-112)} ${X(58)} ${f(-150)} ${X(86)} ${f(-166)} C${X(80)} ${f(-146)} ${X(82)} ${f(-126)} ${X(90)} ${f(-112)} Z`,shell,.95,2,deep);
+    P(`M${X(92)} ${f(-98)} C${X(116)} ${f(-108)} ${X(120)} ${f(-140)} ${X(100)} ${f(-160)} C${X(102)} ${f(-138)} ${X(98)} ${f(-120)} ${X(88)} ${f(-108)} Z`,shell,.95,2,deep);
+    // 目
+    P(`M${X(14)} ${f(-46)} L${X(20)} ${f(-66)}`,shell,.95,2.4);C(m*20,-69,4,gold,1,1.4,bg);C(m*20,-69,1.6,gold,1,0,gold);
+  };
+  side(1);side(-1);
+  // 甲羅
+  P('M-60 4 C-64 -30 -32 -50 0 -50 C32 -50 64 -30 60 4 C56 34 30 48 0 48 C-30 48 -56 34 -60 4 Z',shell,1,2.4,deep);
+  P('M-44 2 C-46 -22 -24 -36 0 -36 C24 -36 46 -22 44 2 C40 24 22 34 0 34 C-22 34 -40 24 -44 2 Z',gold,.7,1.1);
+  // 甲羅の文様：小さな八芒の星
+  let st='';for(let i=0;i<16;i++){let a=i/16*Math.PI*2-Math.PI/2,r=i%2?7:17;st+=(i?' L':'M')+f(r*Math.cos(a))+' '+f(-2+r*Math.sin(a));}P(st+' Z',gold,.95,1.2);
+  C(0,-2,2.4,gold,1,0,gold);
+  // 口元の小さな弧（にっこり）
+  P('M-10 22 Q0 29 10 22',gold,.8,1.3);
+  E.splice(k0,E.length-k0,`<g transform="translate(0 14) scale(1.12)">${E.slice(k0).join('')}</g>`);
+  return {out:`<rect width="480" height="480" fill="${bg}"/><g transform="translate(240 240) rotate(0.000)" fill="none" stroke-linecap="round" stroke-linejoin="round">${E.join('')}</g>`,count:8,seal:true,N:order(s),decorativeN:2};
+}
 function draw(s,mini=false){
   let p=palette(s),{bg,main,sub,accent:ac}=p,f=family(s),m=mathematicalModel(s),N=order(s),ang=TAU/N,E=[],W=1.15;
   let path=(d,c=main,o=.88,dash=null)=>E.push(`<path d="${d}" stroke="${c}" opacity="${o}"${dash?` stroke-dasharray="${dash}"`:''}/>`);
@@ -6257,6 +6297,7 @@ function draw(s,mini=false){
   const seal=s.mode===0&&complete&&s.proj===0;
 
   const rare=rareKind(s);
+  if(seal&&crabSpot(s))return crabArtwork(s);
   if(seal&&isJP(s))return jpDrawing(s,m);
   if(seal&&rare>=0){
     let art=rareArtwork(s,rare),out=art.out;
@@ -6384,7 +6425,7 @@ $('regionClose').onclick=()=>$('regionDetail').close();$('tabRegions').onclick=(
 const boundaryUrls=['./japan-boundaries.json','https://raw.githubusercontent.com/smartnews-smri/japan-topography/main/data/municipality/geojson/s0010/N03-21_210101.json','https://cdn.jsdelivr.net/gh/smartnews-smri/japan-topography@main/data/municipality/geojson/s0010/N03-21_210101.json'];
 async function loadRegionsAuto(){if(jpBoundary)return true;if(jpLoad)return jpLoad;jpLoad=(async()=>{for(let url of boundaryUrls){try{let ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),12000);try{let response=await fetch(url,{signal:ctl.signal,referrerPolicy:'no-referrer',credentials:'omit'});if(!response.ok)continue;installJP(await response.json());if(new Set(jpBoundary.map(r=>r.code.slice(0,2))).size!==47){jpBoundary=null;throw Error('incomplete data');}return true;}finally{clearTimeout(timer);}}catch(e){jpBoundary=null;}}return false;})();let ok=await jpLoad;if(!ok)jpLoad=null;return ok;}
 async function gpsDiscover(lat,lon,accuracy){if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return false;let msg='現在地の紋章を発見しました。測定精度：約 '+Math.round(accuracy)+'m。';let row=null;if(nearJapan(lat,lon)){$('status').textContent='行政区域を確認中…';if(!await loadRegionsAuto()){$('status').textContent='地域データを取得できませんでした。紋章は更新されていません。通信を確認して、もう一度探索してください。';return false;}row=lookupJP(lat,lon);if(!row)msg+=' 行政区域が確定できないため、地域図鑑には記録されません。';}let previous=arcanaActive===null&&state?placeKey(state):null;invoke(lat,lon,'',msg,row?.code||null);let unchanged=previous===placeKey(state);if(unchanged)msg+=' 同じ座標区画です。';$('status').textContent=msg;if(row){recordPattern(state);let fresh=recordRegion(row.code);$('status').textContent=msg+' '+jpPref(row.code).name+(fresh?'の紋章も図鑑に加わりました。':'の紋章は図鑑に収録済みです。');if(fresh)$('regionDiscovery').hidden=false;} return {region:row?.code?.slice(0,2)||null}; }
-$('gps').onclick=()=>{if(!navigator.geolocation){$('status').textContent='位置情報を取得できません。';tourGpsResult(false);return;}$('gps').disabled=true;$('status').textContent='現在地を取得中…';navigator.geolocation.getCurrentPosition(async p=>{let cover=null;try{$('tutorial')?.classList.add('hush');$('regionDiscovery').hidden=true;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){cover=document.createElement('div');cover.id='aoDiscCover';cover.innerHTML='<div class="dseek"><i></i><i></i><i></i><b></b></div>';document.body.append(cover);cover.animate([{opacity:0},{opacity:1}],{duration:450,fill:'forwards'});await sleep(470);}let result=await gpsDiscover(p.coords.latitude,p.coords.longitude,p.coords.accuracy);if(result){window.AO_SND&&AO_SND.found(Number.isFinite(state?.seed)?state.seed:(Math.round(p.coords.latitude*1e4)*31+Math.round(p.coords.longitude*1e4)));try{await playDiscovery(lookupJP(p.coords.latitude,p.coords.longitude),p.coords.latitude,p.coords.longitude);}catch(e){document.getElementById('aoDiscover')?.remove();}}if(cover){await cover.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'}).finished.catch(()=>{});cover.remove();cover=null;}$('tutorial')?.classList.remove('hush');tourGpsResult(result);}catch(e){$('status').textContent='探索に失敗しました。紋章は更新されていません。再度お試しください。';tourGpsResult(false);}finally{$('gps').disabled=false;cover&&cover.remove();$('tutorial')?.classList.remove('hush');}},e=>{$('gps').disabled=false;$('status').textContent='現在地を取得できません。紋章は更新されていません。端末の位置情報設定とブラウザの許可をご確認ください。';tourGpsResult(false);},{enableHighAccuracy:true,timeout:20000,maximumAge:0});};
+$('gps').onclick=()=>{if(!navigator.geolocation){$('status').textContent='位置情報を取得できません。';tourGpsResult(false);return;}$('gps').disabled=true;$('status').textContent='現在地を取得中…';navigator.geolocation.getCurrentPosition(async p=>{let cover=null;try{$('tutorial')?.classList.add('hush');$('regionDiscovery').hidden=true;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){cover=document.createElement('div');cover.id='aoDiscCover';cover.innerHTML='<div class="dseek"><i></i><i></i><i></i><b></b></div>';document.body.append(cover);cover.animate([{opacity:0},{opacity:1}],{duration:450,fill:'forwards'});await sleep(470);}let result=await gpsDiscover(p.coords.latitude,p.coords.longitude,p.coords.accuracy);if(result){window.AO_SND&&AO_SND.found(Number.isFinite(state?.seed)?state.seed:(Math.round(p.coords.latitude*1e4)*31+Math.round(p.coords.longitude*1e4)));try{await playDiscovery(lookupJP(p.coords.latitude,p.coords.longitude),p.coords.latitude,p.coords.longitude);}catch(e){document.getElementById('aoDiscover')?.remove();}}if(cover){await cover.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'}).finished.catch(()=>{});cover.remove();cover=null;}if(result&&crabSpot(state))$('status').textContent='隠し紋章「銀座の蟹」を見つけました。';$('tutorial')?.classList.remove('hush');tourGpsResult(result);}catch(e){$('status').textContent='探索に失敗しました。紋章は更新されていません。再度お試しください。';tourGpsResult(false);}finally{$('gps').disabled=false;cover&&cover.remove();$('tutorial')?.classList.remove('hush');}},e=>{$('gps').disabled=false;$('status').textContent='現在地を取得できません。紋章は更新されていません。端末の位置情報設定とブラウザの許可をご確認ください。';tourGpsResult(false);},{enableHighAccuracy:true,timeout:20000,maximumAge:0});};
 $('regionDiscovery').onclick=()=>showTab('regions');
 // ===== v9.3 試作：名付けの候補・刻む演出・発見演出・白紙のページ =====
 function inscriptionHost(){let sg=$('sigil');if(!sg)return null;let wrap=sg.parentElement;if(getComputedStyle(wrap).position==='static')wrap.style.position='relative';return wrap;}
