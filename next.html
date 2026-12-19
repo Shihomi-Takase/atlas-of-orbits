@@ -6239,7 +6239,8 @@ function crabArtwork(s){
   // 外輪：二重の円と、潮の満ち引きのような波の輪
   C(0,0,214,sea,.35,1);C(0,0,203,gold,.55,1.1);
   let w='';for(let i=0;i<=96;i++){let a=i/96*Math.PI*2,r=186+5*Math.sin(a*16);w+=(i?' L':'M')+f(r*Math.cos(a))+' '+f(r*Math.sin(a));}P(w+' Z',sea,.55,1);
-  for(let i=0;i<16;i++){let a=(i+.5)/16*Math.PI*2;C(196*Math.cos(a),196*Math.sin(a),1.8,gold,.9,0,gold);}
+  const mini=`<ellipse rx="5" ry="3.6" fill="${gold}" stroke="none"/><path d="M-3.5 -2.5 L-6 -6 M-6 -6 L-8 -7.5 M-6 -6 L-5 -8.5 M3.5 -2.5 L6 -6 M6 -6 L8 -7.5 M6 -6 L5 -8.5 M-4.5 0 L-8.5 -1 M-4.5 1.5 L-8.5 2.5 M-4 3 L-7.5 5 M4.5 0 L8.5 -1 M4.5 1.5 L8.5 2.5 M4 3 L7.5 5" stroke="${gold}" stroke-width="1.1"/>`;
+  for(let i=0;i<16;i++){let a=(i+.5)/16*Math.PI*2;E.push(`<g transform="translate(${f(196*Math.cos(a))} ${f(196*Math.sin(a))}) rotate(${f(a*180/Math.PI+90)}) scale(1.15)" opacity=".95">${mini}</g>`);}
   // 泡
   [[-22,-150,5],[-8,-168,3.2],[10,-182,2.2],[28,-156,3.6],[18,-140,2]].forEach(([x,y,r])=>C(x,y,r,sea,.7,1));
   const k0=E.length;
