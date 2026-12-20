@@ -6771,6 +6771,14 @@ $('tourNext').onclick=()=>{if(tourStep().id==='name'){commitName();if(!placeLabe
 $('tourAlternative').onclick=()=>{if(tourStep().id==='gps'&&!tourPending){tourHasGPS=false;tourAdvance();}};
 // Real controls retain their existing handlers. Advance only after their successful action.
 document.addEventListener('click',e=>{if(!tourActive||!tourStep().action)return;let step=tourStep(),target=tourTarget;if(!target||!target.contains(e.target))return;if(step.id==='gps'){if($('gps').disabled){tourPending=true;$('tourAlternative').hidden=true;$('tourHint').textContent='現在地を取得中…';tourSchedule();}return;}setTimeout(()=>{if(!tourActive||tourStep().id!==step.id)return;if(step.id==='save'){let found=stored(state);if(!found){$('tourText').textContent='図鑑への保存ができませんでした。容量を確認してください。説明だけ続けることもできます。';$('tourNext').hidden=false;tourSchedule();return;}tourSavedKey=identity(found);}if(step.id==='regionItem'&&!$('regionDetail').open)return;tourAdvance();},0);});
+/* tutorial guard: during the tutorial, tabs open only when the guide points at them; if the page still ends up on the wrong tab, return to the tab the guide is pointing into */
+(()=>{const vt=$('viewTabs');if(!vt)return;
+const allowed=b=>{let s=tourStep();return !!(s&&s.action&&tourTarget&&tourTarget.contains(b));};
+vt.addEventListener('click',e=>{if(!tourActive)return;let b=e.target.closest&&e.target.closest('[role=tab]');if(!b||allowed(b))return;e.preventDefault();e.stopImmediatePropagation();},true);
+vt.addEventListener('keydown',e=>{if(tourActive&&['ArrowLeft','ArrowRight','Home','End','Enter',' '].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();}},true);
+window.tourHeal=()=>{if(!tourActive)return;let t;try{t=tourEl();}catch(e){return;}let v=t&&t.closest&&t.closest('[role=tabpanel]');if(!v||!v.hidden)return;let tab=v.id.replace(/View$/,'');if(!CHAPTER[tab]||tab===activeTab)return;tourActive=false;try{showTab(tab);}finally{tourActive=true;}window.scrollTo(0,0);requestAnimationFrame(()=>tourPosition());};
+showTab=(orig=>function(tab){orig.apply(this,arguments);if(tourActive)setTimeout(()=>window.tourHeal(),0);})(showTab);
+})();
 
 // Prevent accidental dismissal during a required dialog step.
 $('regionDetail').addEventListener('cancel',e=>{if(tourActive)e.preventDefault();});
