@@ -6779,6 +6779,46 @@ vt.addEventListener('keydown',e=>{if(tourActive&&['ArrowLeft','ArrowRight','Home
 window.tourHeal=()=>{if(!tourActive)return;let t;try{t=tourEl();}catch(e){return;}let v=t&&t.closest&&t.closest('[role=tabpanel]');if(!v||!v.hidden)return;let tab=v.id.replace(/View$/,'');if(!CHAPTER[tab]||tab===activeTab)return;tourActive=false;try{showTab(tab);}finally{tourActive=true;}window.scrollTo(0,0);requestAnimationFrame(()=>tourPosition());};
 showTab=(orig=>function(tab){orig.apply(this,arguments);if(tourActive)setTimeout(()=>window.tourHeal(),0);})(showTab);
 })();
+/* hidden memo: a one-time note for devices that hold the Ginza crab sigil */
+(()=>{const KEY=STORE+'-memo-shuryo-2026',TEST=/[?&]memotest\b/.test(location.search)&&/next/.test(location.pathname);
+const css=`#aoMemo{position:fixed;inset:0;z-index:2147483000;background:#07090fdb;display:grid;place-items:center;opacity:0;transition:opacity .6s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#aoMemo.on{opacity:1}#aoMemo.off{opacity:0}
+#aoMemo .pnote{position:relative;display:inline-block;box-sizing:border-box;min-width:210px;max-width:min(320px,calc(100vw - 40px));padding:24px 24px 16px 20px;background:#ece0c6;border-radius:3px;box-shadow:inset 0 0 22px #8a6b3a40,0 10px 30px #000c;opacity:0;transform:translateY(6px);transition:opacity .45s,transform .45s,filter .8s}
+#aoMemo .pnote.on{opacity:1;transform:none}#aoMemo .pnote.press{filter:brightness(.78)}
+#aoMemo .pnote p{margin:0;font:500 15.5px/1.75 'Hiragino Mincho ProN','YuMincho',serif;letter-spacing:.06em;color:#2b2016;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+#aoMemo .memo-hint{display:block;margin-top:8px;font-size:11.5px;line-height:1.6;color:#7a6446;letter-spacing:.08em}
+#aoMemo .memo-sign{display:block;text-align:right;margin-top:10px}
+#aoMemo .pplate{position:absolute;left:12px;top:-15px;display:flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;background:#1b1712;border:1px solid #6b5636;border-radius:999px;color:#e9d6ac;font:600 11px/1 'Hiragino Mincho ProN','YuMincho',serif;letter-spacing:.3em}
+#aoMemo .pplate .gm{width:22px;height:22px;fill:none;stroke:#d9b36f;stroke-width:1.6}#aoMemo .pplate .gm-eye{fill:#d9b36f;stroke:none}
+#aoMemo .dtap{position:absolute;right:64px;bottom:calc(88px + env(safe-area-inset-bottom));width:0;height:0;pointer-events:none;opacity:0;transition:opacity .5s}#aoMemo .dtap.on{opacity:1}
+#aoMemo .dtap i{position:absolute;left:-24px;top:-24px;width:48px;height:48px;border-radius:50%;border:1.5px solid #f4ead5;box-shadow:0 0 12px #f0d49e66;opacity:0;animation:tapRipple 1.8s ease-out infinite}#aoMemo .dtap i+i{animation-delay:.6s}`;
+const eligible=()=>{if(TEST)return true;try{if(localStorage.getItem(KEY))return false;}catch(e){return false;}try{return archive.some(s=>crabSpot(s));}catch(e){return false;}};
+const busy=()=>{let b=document.body;return b.classList.contains('touring')||b.classList.contains('arcana-modal')||document.querySelector('main')?.inert||['aoTitle','aoIntro','aoPages','aoDiscover','helpSpirit'].some(i=>document.getElementById(i))||!!document.querySelector('dialog[open]');};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));let started=false;
+async function run(){let st=document.createElement('style');st.textContent=css;document.head.append(st);
+ let ov=document.createElement('div');ov.id='aoMemo';ov.innerHTML='<div class="pnote"><div class="pplate">'+($('tourPlate')?.innerHTML||'')+'</div><p></p></div><div class="dtap"><i></i><i></i></div>';document.body.append(ov);ov.addEventListener('contextmenu',e=>e.preventDefault());
+ let note=ov.querySelector('.pnote'),p=note.querySelector('p'),tap=ov.querySelector('.dtap'),first=true;
+ await sleep(30);ov.classList.add('on');await sleep(700);
+ const show=async html=>{tap.classList.remove('on');if(!first){note.classList.remove('on');await sleep(420);}first=false;p.innerHTML=html;void note.offsetWidth;note.classList.add('on');await sleep(800);tap.classList.add('on');};
+ const waitTap=()=>new Promise(r=>{let h=e=>{e.preventDefault();e.stopPropagation();ov.removeEventListener('click',h);r();};ov.addEventListener('click',h);});
+ const waitChoice=()=>new Promise(r=>{let t=0,down=false;const off=()=>{ov.removeEventListener('pointerdown',dn);ov.removeEventListener('pointerup',up);ov.removeEventListener('pointercancel',cc);note.classList.remove('press');};
+  const dn=()=>{down=true;note.classList.add('press');clearTimeout(t);t=setTimeout(()=>{if(!down)return;off();r(false);},700);};
+  const up=()=>{if(!down)return;down=false;clearTimeout(t);off();r(true);};
+  const cc=()=>{down=false;clearTimeout(t);note.classList.remove('press');};
+  ov.addEventListener('pointerdown',dn);ov.addEventListener('pointerup',up);ov.addEventListener('pointercancel',cc);});
+ const close=async()=>{tap.classList.remove('on');note.classList.remove('on');ov.classList.add('off');await sleep(700);ov.remove();st.remove();};
+ await show('図鑑に、古い紙切れが挟まっている');await waitTap();
+ await show('読んでみる？<span class="memo-hint">タップで読む／長押しで読まない</span>');
+ if(!(await waitChoice())){tap.classList.remove('on');note.classList.remove('on');await new Promise(r=>{let done=()=>{removeEventListener('pointerup',done,true);r();};addEventListener('pointerup',done,true);setTimeout(done,4000);});ov.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();},true);await close();return;}
+ await show('それでは、読みあげる。');await waitTap();
+ await show('研修期間の修了、おめでとう\nとってもがんばったね。\n寒いなか毎日お疲れさま！<span class="memo-sign">し・ふぉんみ・み</span>');try{if(!TEST)localStorage.setItem(KEY,'1');}catch(e){}await waitTap();
+ await show('……不思議なメモだ。一体、誰が挟んだのだろう');await waitTap();
+ await close();}
+function tryMemo(){if(started||!eligible())return;if(busy()){setTimeout(tryMemo,1500);return;}started=true;run().catch(e=>{console.error(e);document.getElementById('aoMemo')?.remove();});}
+window.__aoMemoTry=tryMemo;
+try{maybeHelpHint=(orig=>function(){if(document.getElementById('aoMemo')||(!started&&eligible())){setTimeout(maybeHelpHint,2500);return;}return orig.apply(this,arguments);})(maybeHelpHint);}catch(e){}
+addEventListener('atlas-opening-finished',()=>setTimeout(tryMemo,2500));setTimeout(tryMemo,3500);
+})();
 
 // Prevent accidental dismissal during a required dialog step.
 $('regionDetail').addEventListener('cancel',e=>{if(tourActive)e.preventDefault();});
