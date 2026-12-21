@@ -6783,7 +6783,7 @@ showTab=(orig=>function(tab){orig.apply(this,arguments);if(tourActive)setTimeout
 (()=>{const KEY=STORE+'-memo-shuryo-2026',TEST=/next/.test(location.pathname);
 const css=`#aoMemo{position:fixed;inset:0;z-index:2147483000;background:#07090fdb;display:grid;place-items:center;opacity:0;transition:opacity .6s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #aoMemo.on{opacity:1}#aoMemo.off{opacity:0}
-#aoMemo .pnote{position:relative;display:inline-block;box-sizing:border-box;min-width:210px;max-width:min(320px,calc(100vw - 40px));padding:24px 24px 16px 20px;background:#ece0c6;border-radius:3px;box-shadow:inset 0 0 22px #8a6b3a40,0 10px 30px #000c;opacity:0;transform:translateY(6px);transition:opacity .45s,transform .45s,filter .8s}
+#aoMemo .pnote{position:relative;display:inline-block;box-sizing:border-box;min-width:210px;max-width:min(340px,calc(100vw - 28px));padding:24px 24px 16px 20px;background:#ece0c6;border-radius:3px;box-shadow:inset 0 0 22px #8a6b3a40,0 10px 30px #000c;opacity:0;transform:translateY(6px);transition:opacity .45s,transform .45s,filter .8s}
 #aoMemo .pnote.on{opacity:1;transform:none}#aoMemo .pnote.press{filter:brightness(.78)}
 #aoMemo .pnote p{margin:0;font:500 15.5px/1.75 'Hiragino Mincho ProN','YuMincho',serif;letter-spacing:.06em;color:#2b2016;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
 #aoMemo .memo-hint{display:block;margin-top:8px;font-size:11.5px;line-height:1.6;color:#7a6446;letter-spacing:.08em}
@@ -6830,7 +6830,7 @@ async function run(){try{let fl=document.createElement('link');fl.rel='styleshee
   const cc=()=>{down=false;clearTimeout(t);note.classList.remove('press');};
   ov.addEventListener('pointerdown',dn);ov.addEventListener('pointerup',up);ov.addEventListener('pointercancel',cc);});
  const close=async()=>{tap.classList.remove('on');note.classList.remove('on');ov.classList.add('off');await sleep(700);ov.remove();st.remove();};
- await show('図鑑に、古い紙切れが挟まっている。');await waitTap();
+ await show('図鑑に、古い紙切れが挟まっている。\nいつの間に、誰が挟んだのか。\n何百年も前から挟まれていたのか。');await waitTap();
  await show('読んでみる？<span class="memo-hint">タップで読む／長押しで読まない</span>');
  if(!(await waitChoice())){tap.classList.remove('on');note.classList.remove('on');await new Promise(r=>{let done=()=>{removeEventListener('pointerup',done,true);r();};addEventListener('pointerup',done,true);setTimeout(done,4000);});ov.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();},true);await close();return;}
  
