@@ -522,6 +522,7 @@ html body #tutorial #tourPanel.noanim{transition:none!important}
 html body #tutorial #tourTap{opacity:1!important;z-index:6!important}
 html body #tutorial #tourTap i{border-width:1.5px;box-shadow:0 0 12px #f0d49e66}
 body[data-view] .chips-label,body[data-view] #placeChips,body[data-view] #placeHelp{display:none!important}
+/* 名前の候補はチュートリアル中だけ出す */body:not(.touring) .chips-label,body:not(.touring) #placeChips{display:none!important}
 .chapter .n,.chapter .t,.chapter .j{display:block;transform-origin:50% 50%}
 #aoDiscCover{display:grid;place-items:center}
 #aoDiscCover svg{width:120px;height:120px;fill:none;stroke:#e5c992;stroke-linecap:round;filter:drop-shadow(0 0 6px #d9b36f88)}
